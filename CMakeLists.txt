@@ -65,3 +65,5 @@ target_include_directories(bytwx-shell PRIVATE src/shell src/wayland)
 # ---------------------------------------------------------------------------
 enable_testing()
 add_subdirectory(src/wayland/tests)
+add_subdirectory(src/shell/tests)
+set(BYTWX_QML_IMPORT_DIR "${CMAKE_BINARY_DIR}")

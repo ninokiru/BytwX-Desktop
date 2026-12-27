@@ -787,6 +787,22 @@ Window {
         }
     }
 
+    // ---- Overview (M3.5) — foreign-toplevel data, no fake thumbnails ----
+    OverviewPanel {
+        id: overview
+        anchors.fill: parent
+        model: BxToplevels.model
+        available: BxToplevels.available
+        z: 899
+
+        onWindowActivated: (index) => {
+            BxToplevels.activate(index)
+            overview.hide()
+        }
+        onWindowClosed: (index) => BxToplevels.close(index)
+        onDismissed: overview.hide()
+    }
+
     // ---- Window switcher (M4-Labwc) — real foreign-toplevel windows ----
     Q.Item {
         id: switcher
@@ -905,6 +921,8 @@ Window {
         // labwc keybinds arrive over D-Bus (M4-Labwc).
         BxShellService.switcherRequested.connect(function () { switcher.show() })
         BxShellService.nextWindowRequested.connect(function () { switcher.advance() })
+        BxShellService.overviewRequested.connect(function () { overview.toggle() })
+        BxShellService.overviewDismissed.connect(function () { overview.hide() })
         BxNotifications.notificationArrived.connect(function (id, appName, summary, body, actions) {
             notificationPanel.push(id, appName, summary, body, actions)
             if (!BxQuick.doNotDisturb) {

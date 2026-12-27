@@ -22,10 +22,14 @@ public slots:
     // Toggle/advance the window switcher (Alt+Tab path).
     void ShowSwitcher();
     void NextWindow();
+    void ShowOverview();
+    void CloseOverview();
 
 signals:
     void switcherRequested();
     void nextWindowRequested();
+    void overviewRequested();
+    void overviewDismissed();
 };
 
 } // namespace BytwX

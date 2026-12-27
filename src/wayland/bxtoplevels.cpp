@@ -123,6 +123,7 @@ QVariant ToplevelsModel::data(const QModelIndex& index, int role) const {
     case MaximizedRole: return item->flags().maximized;
     case FullscreenRole: return item->flags().fullscreen;
     case GroupRole: return ToplevelState::groupKey(item->appId(), item->title());
+    case SearchTextRole: return item->title() + QLatin1Char(' ') + item->appId();
     default: return {};
     }
 }
@@ -136,6 +137,7 @@ QHash<int, QByteArray> ToplevelsModel::roleNames() const {
         {MaximizedRole, "maximized"},
         {FullscreenRole, "fullscreen"},
         {GroupRole, "group"},
+        {SearchTextRole, "searchText"},
     };
 }
 

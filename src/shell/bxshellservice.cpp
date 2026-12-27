@@ -27,4 +27,12 @@ void ShellService::NextWindow() {
     emit nextWindowRequested();
 }
 
+void ShellService::ShowOverview() {
+    emit overviewRequested();
+}
+
+void ShellService::CloseOverview() {
+    emit overviewDismissed();
+}
+
 } // namespace BytwX

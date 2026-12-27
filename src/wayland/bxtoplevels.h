@@ -104,6 +104,7 @@ public:
         MaximizedRole,
         FullscreenRole,
         GroupRole,
+        SearchTextRole,
     };
 
     explicit ToplevelsModel(QObject* parent = nullptr);
