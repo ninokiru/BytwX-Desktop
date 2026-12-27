@@ -131,9 +131,8 @@ Window {
                     if (launcherPanel.visible) {
                         launcherPanel.close()
                     } else {
-                        launcherPanel.x = launcherButton.x
-                        launcherPanel.y = panel.y - launcherPanel.height - Theme.space2
-                        launcherPanel.open()
+                        // Panel sits at the screen bottom — open upward.
+                        launcherPanel.openAbove(launcherButton)
                     }
                 }
             }
