@@ -20,6 +20,50 @@ Window {
     title: qsTr("BytwX")
     color: Theme.background
 
+    // Theme engine wiring (M2.9): org.bytwx.Settings theme.* → tokens.
+    // Host-side binding per BytwX.Core docs; system mode uses the host-reported
+    // preference (color-scheme portal wiring lands with M4.7 portals).
+    Binding {
+        target: Theme
+        property: "mode"
+        value: {
+            const v = BxSettings.values["theme.mode"]
+            return v === undefined ? "system" : String(v)
+        }
+    }
+    Binding {
+        target: Theme
+        property: "accentName"
+        value: {
+            const v = BxSettings.values["theme.accent"]
+            return v === undefined ? "teal" : String(v)
+        }
+    }
+    Binding {
+        target: Theme
+        property: "density"
+        value: {
+            const v = BxSettings.values["theme.density"]
+            return v === undefined ? "compact" : String(v)
+        }
+    }
+    Binding {
+        target: Theme
+        property: "reducedMotion"
+        value: {
+            const v = BxSettings.values["theme.reducedMotion"]
+            return v === undefined ? false : v === true || v === "true"
+        }
+    }
+    Binding {
+        target: Theme
+        property: "highContrast"
+        value: {
+            const v = BxSettings.values["theme.highContrast"]
+            return v === undefined ? false : v === true || v === "true"
+        }
+    }
+
     // Read through the `values` map so the binding re-evaluates on change.
     // Fallback: bundled default wallpaper (assets/wallpaper.png).
     readonly property string wallpaper: {
@@ -214,9 +258,15 @@ Window {
 
                     contentItem: Q.Column {
                         spacing: Theme.space1
-                        Icon {
-                            name: "app-files" // placeholder until icon theme lookup lands (M2.6)
-                            size: 32
+                        // Real freedesktop theme icon lookup (M2.6) via
+                        // image://bytwx-icons/<desktop-entry icon>.
+                        Image {
+                            source: icon && icon !== ""
+                                    ? "image://bytwx-icons/" + icon : ""
+                            sourceSize: Qt.size(32, 32)
+                            width: 32
+                            height: 32
+                            fillMode: Image.PreserveAspectFit
                             anchors.horizontalCenter: parent.horizontalCenter
                         }
                         Text {

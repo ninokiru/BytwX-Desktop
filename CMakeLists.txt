@@ -21,6 +21,7 @@ qt_add_executable(bytwx-shell
     src/shell/main.cpp
     src/shell/bxsettingsclient.cpp
     src/shell/bxappindex.cpp
+    src/shell/bxthemeiconprovider.cpp
 )
 
 qt_add_qml_module(bytwx-shell
@@ -40,6 +41,7 @@ target_link_libraries(bytwx-shell PRIVATE
     bytwx-coreplugin
     bytwx-primitivesplugin
     bytwx-controlsplugin
+    bytwx-fonts
 )
 
 target_include_directories(bytwx-shell PRIVATE src/shell)
