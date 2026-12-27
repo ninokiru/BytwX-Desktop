@@ -4,7 +4,7 @@ project(BytwXDesktop VERSION 0.1.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Qml Quick QuickControls2 QuickEffects DBus)
+find_package(Qt6 REQUIRED COMPONENTS Qml Quick QuickControls2 QuickEffects DBus WaylandClient)
 
 qt_standard_project_setup()
 
@@ -28,6 +28,13 @@ qt_add_executable(bytwx-shell
     src/shell/bxdesktopicons.cpp
     src/shell/bxsearch.cpp
     src/shell/bxcalendar.cpp
+    src/shell/bxshellservice.cpp
+    src/wayland/bxtoplevels.cpp
+)
+
+# wlr-foreign-toplevel-management client code (M4-Labwc milestone).
+qt_generate_wayland_protocol_client_sources(bytwx-shell
+    FILES src/wayland/wlr-foreign-toplevel-management-unstable-v1.xml
 )
 
 qt_add_qml_module(bytwx-shell
@@ -44,10 +51,17 @@ target_link_libraries(bytwx-shell PRIVATE
     Qt6::Quick
     Qt6::QuickControls2
     Qt6::DBus
+    Qt6::WaylandClient
     bytwx-coreplugin
     bytwx-primitivesplugin
     bytwx-controlsplugin
     bytwx-fonts
 )
 
-target_include_directories(bytwx-shell PRIVATE src/shell)
+target_include_directories(bytwx-shell PRIVATE src/shell src/wayland)
+
+# ---------------------------------------------------------------------------
+# Unit tests (M7.1): toplevel state logic — runnable without a compositor.
+# ---------------------------------------------------------------------------
+enable_testing()
+add_subdirectory(src/wayland/tests)

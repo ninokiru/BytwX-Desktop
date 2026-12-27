@@ -1,0 +1,253 @@
+#include "bxtoplevels.h"
+
+#include "qwayland-wlr-foreign-toplevel-management-unstable-v1.h"
+
+namespace BytwX {
+
+// ---------------------------------------------------------------- state helpers
+
+ToplevelState::Flags ToplevelState::parseStateArray(const QVector<quint32>& states) {
+    Flags f;
+    for (quint32 s : states) {
+        switch (s) {
+        case Maximized: f.maximized = true; break;
+        case Minimized: f.minimized = true; break;
+        case Activated: f.activated = true; break;
+        case Fullscreen: f.fullscreen = true; break;
+        default: break; // unknown state from a newer protocol: ignore (forward-compat)
+        }
+    }
+    return f;
+}
+
+ToplevelState::Flags ToplevelState::parseStateArray(const QVariantList& states) {
+    QVector<quint32> raw;
+    raw.reserve(states.size());
+    for (const QVariant& v : states) {
+        raw.append(v.toUInt());
+    }
+    return parseStateArray(raw);
+}
+
+QString ToplevelState::groupKey(const QString& appId, const QString& title) {
+    return appId.isEmpty() ? title : appId;
+}
+
+// ---------------------------------------------------------------- handle
+
+ToplevelHandle::ToplevelHandle(::zwlr_foreign_toplevel_handle_v1* object,
+                               ToplevelsModel* model)
+    : m_handle(object), m_model(model) {}
+
+ToplevelHandle::~ToplevelHandle() {
+    // destroy is a destructor request (v3) — finalizes the handle server-side.
+    if (m_handle && !m_closed) {
+        zwlr_foreign_toplevel_handle_v1_destroy();
+    }
+}
+
+void ToplevelHandle::activate() {
+    if (m_handle && !m_closed) {
+        zwlr_foreign_toplevel_handle_v1_activate();
+    }
+}
+
+void ToplevelHandle::close() {
+    if (m_handle && !m_closed) {
+        zwlr_foreign_toplevel_handle_v1_close();
+    }
+}
+
+void ToplevelHandle::minimize() {
+    if (m_handle && !m_closed) {
+        zwlr_foreign_toplevel_handle_v1_set_minimized();
+    }
+}
+
+void ToplevelHandle::restore() {
+    if (m_handle && !m_closed) {
+        zwlr_foreign_toplevel_handle_v1_unset_minimized();
+        // Unminimize implies activation on labwc/wlroots stacking compositors.
+        zwlr_foreign_toplevel_handle_v1_activate();
+    }
+}
+
+void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_title(const QString& title) {
+    m_title = title;
+    m_model->itemTitle(this, title);
+}
+
+void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_app_id(const QString& app_id) {
+    m_appId = app_id;
+    m_model->itemAppId(this, app_id);
+}
+
+void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_state(const QVariantList& state) {
+    m_flags = ToplevelState::parseStateArray(state);
+    m_model->itemState(this, state);
+}
+
+void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_done() {
+    m_valid = true;
+    m_model->itemDone(this);
+}
+
+void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_closed() {
+    m_closed = true;
+    m_model->handleClosed(m_handle);
+}
+
+// ---------------------------------------------------------------- model
+
+ToplevelsModel::ToplevelsModel(QObject* parent)
+    : QAbstractListModel(parent) {}
+
+ToplevelsModel::~ToplevelsModel() {
+    qDeleteAll(m_items);
+}
+
+int ToplevelsModel::rowCount(const QModelIndex& parent) const {
+    return parent.isValid() ? 0 : static_cast<int>(m_items.size());
+}
+
+QVariant ToplevelsModel::data(const QModelIndex& index, int role) const {
+    if (!index.isValid() || index.row() >= m_items.size()) {
+        return {};
+    }
+    const ToplevelHandle* item = m_items.at(index.row());
+    switch (role) {
+    case TitleRole: return item->title();
+    case AppIdRole: return item->appId();
+    case ActivatedRole: return item->flags().activated;
+    case MinimizedRole: return item->flags().minimized;
+    case MaximizedRole: return item->flags().maximized;
+    case FullscreenRole: return item->flags().fullscreen;
+    case GroupRole: return ToplevelState::groupKey(item->appId(), item->title());
+    default: return {};
+    }
+}
+
+QHash<int, QByteArray> ToplevelsModel::roleNames() const {
+    return {
+        {TitleRole, "title"},
+        {AppIdRole, "appId"},
+        {ActivatedRole, "activated"},
+        {MinimizedRole, "minimized"},
+        {MaximizedRole, "maximized"},
+        {FullscreenRole, "fullscreen"},
+        {GroupRole, "group"},
+    };
+}
+
+bool ToplevelsModel::hasActive() const {
+    for (const ToplevelHandle* item : m_items) {
+        if (item->flags().activated) {
+            return true;
+        }
+    }
+    return false;
+}
+
+int ToplevelsModel::indexOfHandle(::zwlr_foreign_toplevel_handle_v1* handle) const {
+    for (int i = 0; i < m_items.size(); ++i) {
+        if (m_items.at(i)->rawHandle() == handle) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+void ToplevelsModel::handleAdded(::zwlr_foreign_toplevel_handle_v1* object) {
+    beginInsertRows({}, static_cast<int>(m_items.size()), static_cast<int>(m_items.size()));
+    m_items.append(new ToplevelHandle(object, this));
+    endInsertRows();
+    emit countChanged();
+}
+
+void ToplevelsModel::handleClosed(::zwlr_foreign_toplevel_handle_v1* object) {
+    const int row = indexOfHandle(object);
+    if (row < 0) return;
+    beginRemoveRows({}, row, row);
+    m_items.at(row)->deleteLater();
+    m_items.removeAt(row);
+    endRemoveRows();
+    emit countChanged();
+    emit statsChanged();
+}
+
+void ToplevelsModel::itemTitle(::zwlr_foreign_toplevel_handle_v1* handle, const QString& title) {
+    const int row = indexOfHandle(handle);
+    if (row < 0) return;
+    emit dataChanged(index(row), index(row), {TitleRole, GroupRole});
+}
+
+void ToplevelsModel::itemAppId(::zwlr_foreign_toplevel_handle_v1* handle, const QString& appId) {
+    const int row = indexOfHandle(handle);
+    if (row < 0) return;
+    emit dataChanged(index(row), index(row), {AppIdRole, GroupRole});
+    emit statsChanged();
+}
+
+void ToplevelsModel::itemState(::zwlr_foreign_toplevel_handle_v1* handle,
+                               const QVariantList& states) {
+    Q_UNUSED(states);
+    const int row = indexOfHandle(handle);
+    if (row < 0) return;
+    emit dataChanged(index(row), index(row),
+                     {ActivatedRole, MinimizedRole, MaximizedRole, FullscreenRole});
+    emit statsChanged();
+}
+
+void ToplevelsModel::itemDone(::zwlr_foreign_toplevel_handle_v1* handle) {
+    Q_UNUSED(handle);
+    // valid flag lives on the handle; nothing to repaint beyond current data.
+}
+
+void ToplevelsModel::activate(int row) {
+    if (row >= 0 && row < m_items.size()) {
+        m_items.at(row)->activate();
+    }
+}
+
+void ToplevelsModel::close(int row) {
+    if (row >= 0 && row < m_items.size()) {
+        m_items.at(row)->close();
+    }
+}
+
+void ToplevelsModel::minimize(int row) {
+    if (row >= 0 && row < m_items.size()) {
+        m_items.at(row)->minimize();
+    }
+}
+
+void ToplevelsModel::restore(int row) {
+    if (row >= 0 && row < m_items.size()) {
+        m_items.at(row)->restore();
+    }
+}
+
+// ---------------------------------------------------------------- manager
+
+ToplevelManager::ToplevelManager(QObject* parent)
+    : QWaylandClientExtensionTemplate<ToplevelManager>(6) {
+    // Highest version we speak; wl_registry negotiates down to the
+    // compositor's. If the global is absent, isActive() stays false —
+    // every request path is gated on it (fail-closed).
+    initialize();
+    connect(this, &QWaylandClientExtension::activeChanged, this,
+            &ToplevelManager::availableChanged);
+}
+
+void ToplevelManager::zwlr_foreign_toplevel_manager_v1_toplevel(
+    ::zwlr_foreign_toplevel_handle_v1* toplevel) {
+    m_model.handleAdded(toplevel);
+}
+
+void ToplevelManager::zwlr_foreign_toplevel_manager_v1_finished() {
+    // Compositor told us to stop — release the manager global. The model
+    // empties through per-handle closed events.
+    zwlr_foreign_toplevel_manager_v1_stop();
+}
+
+} // namespace BytwX

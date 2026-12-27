@@ -291,6 +291,55 @@ Window {
                 }
             }
 
+            // Running apps (M4-Labwc) — REAL windows via foreign-toplevel.
+            Q.Row {
+                spacing: Theme.space1
+                anchors.verticalCenter: parent.verticalCenter
+                visible: BxToplevels.available
+
+                Repeater {
+                    model: BxToplevels.model
+
+                    delegate: Q.ItemDelegate {
+                        id: runningButton
+                        required property string title
+                        required property string appId
+                        required property bool activated
+                        required property int index
+                        width: 36
+                        height: 36
+                        anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+
+                        contentItem: Q.Item {
+                            Image {
+                                source: runningButton.appId !== ""
+                                        ? "image://bytwx-icons/" + runningButton.appId : ""
+                                sourceSize: Qt.size(20, 20)
+                                fillMode: Image.PreserveAspectFit
+                                anchors.centerIn: parent
+                            }
+                            // Running/active indicator dot (M3.3).
+                            Q.Rectangle {
+                                width: 4; height: 4
+                                radius: 2
+                                color: runningButton.activated ? Theme.accent : Theme.textDisabled
+                                anchors.bottom: parent.bottom
+                                anchors.horizontalCenter: parent.horizontalCenter
+                            }
+                        }
+                        background: Q.Rectangle {
+                            radius: Theme.radiusSm
+                            color: runningButton.activated
+                                   ? Theme.accentMuted
+                                   : (runningButton.hovered ? Theme.interactiveHover : "transparent")
+                        }
+                        onClicked: BxToplevels.activate(runningButton.index)
+                        ToolTip.visible: runningButton.hovered
+                        ToolTip.text: runningButton.title || runningButton.appId
+                    }
+                }
+            }
+
             L.Item { Layout.fillWidth: true }
 
             // System tray (M3.3) — SNI items, activate on click.
@@ -738,6 +787,103 @@ Window {
         }
     }
 
+    // ---- Window switcher (M4-Labwc) — real foreign-toplevel windows ----
+    Q.Item {
+        id: switcher
+        anchors.fill: parent
+        visible: false
+        z: 900
+
+        property int selectedIndex: 0
+
+        function show() {
+            if (!BxToplevels.available) return // fail-closed: no protocol, no switcher
+            selectedIndex = 0
+            visible = true
+            commitTimer.restart()
+        }
+
+        function advance() {
+            if (!visible) { show(); return }
+            const total = BxToplevels.model.count
+            if (total > 0) selectedIndex = (selectedIndex + 1) % total
+            commitTimer.restart()
+        }
+
+        function commit() {
+            if (visible && BxToplevels.model.count > 0) {
+                BxToplevels.activate(selectedIndex)
+            }
+            visible = false
+        }
+
+        Timer {
+            id: commitTimer
+            interval: 1500
+            onTriggered: switcher.commit()
+        }
+
+        Surface {
+            anchors.centerIn: parent
+            width: Math.min(720, parent.width - Theme.space8)
+            height: 120
+            radius: Theme.radiusLg
+            elevation: 3
+            color: Theme.surfaceOverlay
+
+            L.Row {
+                anchors.centerIn: parent
+                spacing: Theme.space3
+
+                Repeater {
+                    model: BxToplevels.model
+
+                    delegate: Q.Rectangle {
+                        id: switcherCard
+                        required property string title
+                        required property string appId
+                        required property int index
+                        width: 84
+                        height: 96
+                        radius: Theme.radiusMd
+                        color: switcher.visible && switcher.selectedIndex === index
+                               ? Theme.accentMuted : "transparent"
+                        border.width: switcher.visible && switcher.selectedIndex === index ? 1 : 0
+                        border.color: Theme.accent
+
+                        Q.Column {
+                            anchors.centerIn: parent
+                            spacing: Theme.space1
+                            Image {
+                                source: switcherCard.appId !== ""
+                                        ? "image://bytwx-icons/" + switcherCard.appId : ""
+                                sourceSize: Qt.size(28, 28)
+                                width: 28; height: 28
+                                fillMode: Image.PreserveAspectFit
+                                anchors.horizontalCenter: parent.horizontalCenter
+                            }
+                            Text {
+                                variant: "captionSmall"
+                                text: switcherCard.title
+                                width: switcherCard.width - Theme.space2
+                                horizontalAlignment: Q.Text.AlignHCenter
+                                elide: Q.Text.ElideRight
+                                color: Theme.textPrimary
+                            }
+                        }
+                    }
+                }
+
+                Text {
+                    visible: BxToplevels.model.count === 0
+                    variant: "body"
+                    text: qsTr("No open windows")
+                    color: Theme.textSecondary
+                }
+            }
+        }
+    }
+
     // ---- Notification banner (M3.7) — top center, honors DND ----
     Toast {
         id: banner
@@ -756,6 +902,9 @@ Window {
         notificationPanel.historyChanged.connect(function () {
             BxNotifications.saveHistory(notificationPanel.history.slice(0, 50))
         })
+        // labwc keybinds arrive over D-Bus (M4-Labwc).
+        BxShellService.switcherRequested.connect(function () { switcher.show() })
+        BxShellService.nextWindowRequested.connect(function () { switcher.advance() })
         BxNotifications.notificationArrived.connect(function (id, appName, summary, body, actions) {
             notificationPanel.push(id, appName, summary, body, actions)
             if (!BxQuick.doNotDisturb) {

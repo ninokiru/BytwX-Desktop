@@ -19,8 +19,10 @@
 #include "bxnotifications.h"
 #include "bxsearch.h"
 #include "bxquicksettings.h"
+#include "bxshellservice.h"
 #include "bxsettingsclient.h"
 #include "bxthemeiconprovider.h"
+#include "../wayland/bxtoplevels.h"
 #include "bxtray.h"
 
 #include "bxfonts.h"
@@ -40,6 +42,8 @@ int main(int argc, char *argv[]) {
     BytwX::DesktopIconsModel desktopIcons;
     BytwX::SearchProvider searchProvider;
     BytwX::CalendarSource calendarSource;
+    BytwX::ToplevelManager toplevelManager;
+    BytwX::ShellService shellService;
 
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("BxSettings"), &settingsClient);
@@ -50,9 +54,14 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty(QStringLiteral("BxNotifications"), &notificationServer);
     engine.rootContext()->setContextProperty(QStringLiteral("BxSearch"), &searchProvider);
     engine.rootContext()->setContextProperty(QStringLiteral("BxCalendar"), &calendarSource);
+    engine.rootContext()->setContextProperty(QStringLiteral("BxToplevels"), &toplevelManager);
+    engine.rootContext()->setContextProperty(QStringLiteral("BxShellService"), &shellService);
     searchProvider.setAppIndex(&appIndex);
     if (!notificationServer.registerService()) {
         qWarning() << "org.freedesktop.Notifications not owned — banners disabled";
+    }
+    if (!shellService.registerService()) {
+        qWarning() << "org.bytwx.Shell not owned — keybind switcher disabled";
     }
     engine.addImageProvider(QStringLiteral("bytwx-icons"), new BytwX::ThemeIconProvider());
 
