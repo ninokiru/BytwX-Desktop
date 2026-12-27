@@ -37,4 +37,8 @@ jobs:
         run: grep -iE "CMake Error|Error:" configure.log | sed 's/^/::error::/' || echo "::error::no error lines matched"
 
       - name: Build
-        run: cmake --build build
+        run: cmake --build build 2>&1 | tee build.log
+
+      - name: Show build errors
+        if: failure()
+        run: grep -iE "error" build.log | head -60 | sed 's/^/::error::/' || echo "::error::no matches"
