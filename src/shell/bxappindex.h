@@ -21,6 +21,7 @@ struct AppEntry {
     QString exec;
     QString icon;
     QString desktopFile;
+    QString categories; // joined ";"
 };
 
 class AppIndex : public QAbstractListModel {
@@ -32,6 +33,7 @@ public:
         NameRole = Qt::UserRole + 1,
         ExecRole,
         IconRole,
+        CategoriesRole,
     };
 
     explicit AppIndex(QObject* parent = nullptr);
@@ -44,6 +46,7 @@ public:
 
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void launch(int row) const;
+    Q_INVOKABLE bool launchByName(const QString& appName) const;
 
 signals:
     void countChanged();

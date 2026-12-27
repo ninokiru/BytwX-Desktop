@@ -14,8 +14,12 @@
 #include <QQuickStyle>
 
 #include "bxappindex.h"
+#include "bxdesktopicons.h"
+#include "bxnotifications.h"
+#include "bxquicksettings.h"
 #include "bxsettingsclient.h"
 #include "bxthemeiconprovider.h"
+#include "bxtray.h"
 
 #include "bxfonts.h"
 
@@ -28,10 +32,21 @@ int main(int argc, char *argv[]) {
 
     BytwX::SettingsClient settingsClient;
     BytwX::AppIndex appIndex;
+    BytwX::QuickSettings quickSettings;
+    BytwX::NotificationServer notificationServer;
+    BytwX::TrayModel trayModel;
+    BytwX::DesktopIconsModel desktopIcons;
 
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("BxSettings"), &settingsClient);
     engine.rootContext()->setContextProperty(QStringLiteral("BxApps"), &appIndex);
+    engine.rootContext()->setContextProperty(QStringLiteral("BxQuick"), &quickSettings);
+    engine.rootContext()->setContextProperty(QStringLiteral("BxTray"), &trayModel);
+    engine.rootContext()->setContextProperty(QStringLiteral("BxDesktop"), &desktopIcons);
+    engine.rootContext()->setContextProperty(QStringLiteral("BxNotifications"), &notificationServer);
+    if (!notificationServer.registerService()) {
+        qWarning() << "org.freedesktop.Notifications not owned — banners disabled";
+    }
     engine.addImageProvider(QStringLiteral("bytwx-icons"), new BytwX::ThemeIconProvider());
 
     QObject::connect(

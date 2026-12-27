@@ -7,11 +7,13 @@ import BytwX.Core
 import BytwX.Primitives
 import BytwX.Controls
 
-// BytwX Shell root (Phase-3 M3.1/M3.2/M3.3/M3.4 skeleton).
+// BytwX Shell root (Phase-3 M3.1–M3.4, M3.6, M3.7, M3.10).
 //
-// Real functionality: wallpaper from org.bytwx.Settings, XDG app launcher,
-// clock, desktop context menu. Window management (M3.4/M3.8) requires the
-// compositor integration milestone and is not stubbed here (dev rule 8).
+// Real: wallpaper + desktop icons (~/Desktop), panel with launcher/quick
+// settings/notifications/tray/clock+calendar, launcher with tabs + keyboard,
+// panel position/height from settings, FDO notifications with banners + DND,
+// SNI tray. Window management (M3.5/M3.8) requires the compositor
+// integration milestone — decision doc: Phase-3/compositor-decision.md.
 Window {
     id: shellRoot
 
@@ -21,8 +23,6 @@ Window {
     color: Theme.background
 
     // Theme engine wiring (M2.9): org.bytwx.Settings theme.* → tokens.
-    // Host-side binding per BytwX.Core docs; system mode uses the host-reported
-    // preference (color-scheme portal wiring lands with M4.7 portals).
     Binding {
         target: Theme
         property: "mode"
@@ -64,29 +64,111 @@ Window {
         }
     }
 
-    // Read through the `values` map so the binding re-evaluates on change.
-    // Fallback: bundled default wallpaper (assets/wallpaper.png).
+    // ---- M3.10 shell customization keys ----
     readonly property string wallpaper: {
         const v = BxSettings.values["personalization.wallpaper"]
         return v === undefined || String(v) === ""
                ? Qt.resolvedUrl("wallpaper.png") : String(v)
     }
+    readonly property string panelPosition: {
+        const v = BxSettings.values["panel.position"]
+        return v === undefined ? "bottom" : String(v)
+    }
+    readonly property int panelHeight: {
+        const v = BxSettings.values["panel.height"]
+        return v === undefined ? Theme.panelHeight : parseInt(v) || Theme.panelHeight
+    }
+    readonly property bool desktopIconsVisible: {
+        const v = BxSettings.values["desktop.iconsVisible"]
+        return v === undefined ? true : v === true || v === "true"
+    }
+    readonly property var pinnedApps: {
+        const v = BxSettings.values["panel.pinnedApps"]
+        return v === undefined ? ["Settings", "Files", "Terminal"] : JSON.parse(String(v))
+    }
+    readonly property var favoriteApps: {
+        const v = BxSettings.values["launcher.favorites"]
+        return v === undefined ? [] : JSON.parse(String(v))
+    }
+    readonly property var recentApps: {
+        const v = BxSettings.values["launcher.recent"]
+        return v === undefined ? [] : JSON.parse(String(v))
+    }
+    property string launcherTab: "all"
 
-    // Desktop surface (M3.2)
+    function toggleFavorite(name) {
+        const favs = favoriteApps.slice()
+        const idx = favs.indexOf(name)
+        if (idx >= 0) favs.splice(idx, 1)
+        else favs.push(name)
+        BxSettings.setValue("launcher.favorites", JSON.stringify(favs))
+    }
+
+    function recordLaunch(name) {
+        const recent = recentApps.filter(function (n) { return n !== name })
+        recent.unshift(name)
+        BxSettings.setValue("launcher.recent", JSON.stringify(recent.slice(0, 8)))
+    }
+
+    // ---- Desktop surface (M3.2) ----
     Image {
-        id: wallpaperImage
         anchors.fill: parent
         source: shellRoot.wallpaper
         fillMode: Image.PreserveAspectCrop
     }
 
+    Q.GridView {
+        id: desktopIcons
+        visible: shellRoot.desktopIconsVisible
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.bottom: panel.top
+        anchors.margins: Theme.space4
+        cellWidth: 96
+        cellHeight: 96
+        model: BxDesktopIcons
+        clip: true
+
+        delegate: Q.ItemDelegate {
+            id: desktopIconCell
+            width: desktopIcons.cellWidth
+            height: desktopIcons.cellHeight
+
+            contentItem: Q.Column {
+                spacing: Theme.space1
+                Image {
+                    source: icon && icon !== "" ? "image://bytwx-icons/" + icon : ""
+                    sourceSize: Qt.size(32, 32)
+                    width: 32; height: 32
+                    fillMode: Image.PreserveAspectFit
+                    anchors.horizontalCenter: parent.horizontalCenter
+                }
+                Text {
+                    variant: "captionSmall"
+                    text: name
+                    width: parent.width
+                    horizontalAlignment: Q.Text.AlignHCenter
+                    elide: Q.Text.ElideRight
+                    color: Theme.textPrimary
+                    style: Q.Text.Outline
+                    styleColor: Qt.rgba(0, 0, 0, 0.5)
+                }
+            }
+
+            onClicked: (mouse) => {
+                desktopIcons.currentIndex = index
+                if (mouse.button === Qt.RightButton) desktopIconMenu.popup()
+            }
+            onDoubleClicked: BxDesktopIcons.open(index)
+        }
+    }
+
     Q.MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.RightButton
+        z: -1
         onClicked: (mouse) => {
-            if (mouse.button === Qt.RightButton) {
-                desktopMenu.popup()
-            }
+            if (mouse.button === Qt.RightButton) desktopMenu.popup()
         }
     }
 
@@ -96,19 +178,28 @@ Window {
         Q.ListModel {
             id: desktopMenuModel
             ListElement { label: "Change Wallpaper…"; iconName: "act-edit" }
+            ListElement { label: "Open Terminal"; iconName: "app-terminal" }
             ListElement { separator: true }
             ListElement { label: "About BytwX"; iconName: "st-info" }
         }
         model: desktopMenuModel
 
         onActivated: (index) => {
-            const item = desktopMenuModel.get(index)
-            if (item.label === "Change Wallpaper…") {
-                wallpaperDialog.open()
-            } else if (item.label === "About BytwX") {
-                aboutDialog.open()
-            }
+            const label = desktopMenuModel.get(index).label
+            if (label === "Change Wallpaper…") wallpaperDialog.open()
+            else if (label === "Open Terminal") BxApps.launchByName("Terminal")
+            else if (label === "About BytwX") aboutDialog.open()
         }
+    }
+
+    Menu {
+        id: desktopIconMenu
+        Q.ListModel {
+            id: desktopIconMenuModel
+            ListElement { label: "Open"; iconName: "act-open" }
+        }
+        model: desktopIconMenuModel
+        onActivated: BxDesktopIcons.open(desktopIcons.currentIndex)
     }
 
     D.FileDialog {
@@ -116,9 +207,7 @@ Window {
         title: qsTr("Choose wallpaper")
         currentFolder: StandardPaths.writableLocation(StandardPaths.PicturesLocation)
         nameFilters: [qsTr("Images (*.png *.jpg *.jpeg *.webp)")]
-        onAccepted: {
-            BxSettings.setValue("personalization.wallpaper", selectedFile.toString())
-        }
+        onAccepted: BxSettings.setValue("personalization.wallpaper", selectedFile.toString())
     }
 
     Dialog {
@@ -133,8 +222,7 @@ Window {
 
             Image {
                 source: Qt.resolvedUrl("logo.png")
-                width: 64
-                height: 64
+                width: 64; height: 64
                 fillMode: Image.PreserveAspectFit
             }
             Text {
@@ -144,20 +232,20 @@ Window {
             }
             Text {
                 variant: "body"
-                text: "Independent Linux desktop environment.\nDesign System v0.0.3 · Platform Core v0.0.1"
+                text: "Independent Linux desktop environment.\nDesign System v0.1.0 · Platform Core v0.1.0"
                 color: Theme.textSecondary
             }
         }
     }
 
-    // Panel (M3.3) — bottom bar: launcher button, running section (pending
-    // compositor API), clock with calendar flyout pending (M1.2 §3).
+    // ---- Panel (M3.3) — position/height from settings (M3.10) ----
     Surface {
         id: panel
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        height: Theme.panelHeight
+        height: shellRoot.panelHeight
+        anchors.bottom: shellRoot.panelPosition !== "top" ? parent.bottom : undefined
+        anchors.top: shellRoot.panelPosition === "top" ? parent.top : undefined
         elevation: 0
         bordered: true
 
@@ -171,18 +259,138 @@ Window {
                 text: qsTr("Apps")
                 kind: launcherPanel.visible ? "filled" : "ghost"
                 anchors.verticalCenter: parent.verticalCenter
-                onClicked: {
-                    if (launcherPanel.visible) {
-                        launcherPanel.close()
-                    } else {
-                        // Panel sits at the screen bottom — open upward.
-                        launcherPanel.openAbove(launcherButton)
+                onClicked: launcherPanel.visible ? launcherPanel.close()
+                                                 : launcherPanel.openAbove(launcherButton)
+            }
+
+            // Pinned apps (M3.3) — real launches; pins in settings.
+            Repeater {
+                model: shellRoot.pinnedApps
+
+                delegate: Q.ItemDelegate {
+                    id: pinnedButton
+                    required property string modelData
+                    width: 36
+                    height: 36
+                    anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+
+                    contentItem: Image {
+                        source: "image://bytwx-icons/" + pinnedButton.modelData.toLowerCase()
+                        sourceSize: Qt.size(22, 22)
+                        fillMode: Image.PreserveAspectFit
                     }
+                    background: Q.Rectangle {
+                        radius: Theme.radiusSm
+                        color: pinnedButton.hovered ? Theme.interactiveHover : "transparent"
+                    }
+                    onClicked: {
+                        BxApps.launchByName(pinnedButton.modelData)
+                        shellRoot.recordLaunch(pinnedButton.modelData)
+                    }
+                    ToolTip.visible: pinnedButton.hovered
+                    ToolTip.text: pinnedButton.modelData
                 }
             }
 
             L.Item { Layout.fillWidth: true }
 
+            // System tray (M3.3) — SNI items, activate on click.
+            Q.Row {
+                spacing: Theme.space1
+                anchors.verticalCenter: parent.verticalCenter
+                visible: BxTray.count > 0
+
+                Repeater {
+                    model: BxTray
+
+                    delegate: Q.ItemDelegate {
+                        id: trayItem
+                        required property string title
+                        required property string iconName
+                        required property string service
+                        required property int index
+                        width: 28
+                        height: 28
+                        anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+
+                        contentItem: Icon {
+                            name: trayItem.iconName !== "" ? trayItem.iconName : "st-info"
+                            size: 16
+                            color: Theme.textPrimary
+                            anchors.centerIn: parent
+                        }
+                        background: Q.Rectangle {
+                            radius: Theme.radiusSm
+                            color: trayItem.hovered ? Theme.interactiveHover : "transparent"
+                        }
+                        onClicked: BxTray.activate(trayItem.index)
+                        ToolTip.visible: trayItem.hovered
+                        ToolTip.text: trayItem.title || trayItem.service
+                    }
+                }
+            }
+
+            // Quick settings button (M3.6).
+            Q.ItemDelegate {
+                id: quickSettingsButton
+                anchors.verticalCenter: parent.verticalCenter
+                width: 32; height: 32
+                contentItem: Icon {
+                    name: "set-power"
+                    size: 16
+                    color: Theme.textPrimary
+                    anchors.centerIn: parent
+                }
+                background: Q.Rectangle {
+                    radius: Theme.radiusSm
+                    color: quickSettingsPanel.visible
+                           ? Theme.interactivePress
+                           : (quickSettingsButton.hovered ? Theme.interactiveHover : "transparent")
+                }
+                onClicked: quickSettingsPanel.visible
+                           ? quickSettingsPanel.close()
+                           : quickSettingsPanel.openAbove(quickSettingsButton)
+            }
+
+            // Notification bell (M3.7) with unread badge.
+            Q.ItemDelegate {
+                id: notifButton
+                anchors.verticalCenter: parent.verticalCenter
+                width: 32; height: 32
+                contentItem: Q.Item {
+                    Icon {
+                        name: "act-copy"
+                        size: 16
+                        color: Theme.textPrimary
+                        anchors.centerIn: parent
+                    }
+                    Q.Rectangle {
+                        visible: notificationPanel.unread > 0
+                        width: 14; height: 14
+                        radius: Theme.radiusFull
+                        color: Theme.error
+                        anchors.top: parent.top
+                        anchors.right: parent.right
+                        Text {
+                            anchors.centerIn: parent
+                            variant: "captionSmall"
+                            text: notificationPanel.unread
+                            color: Theme.textOnAccent
+                        }
+                    }
+                }
+                background: Q.Rectangle {
+                    radius: Theme.radiusSm
+                    color: notificationPanel.visible
+                           ? Theme.interactivePress
+                           : (notifButton.hovered ? Theme.interactiveHover : "transparent")
+                }
+                onClicked: notificationPanel.visible
+                           ? notificationPanel.close()
+                           : notificationPanel.openAbove(notifButton)
+            }
+
+            // Clock + calendar flyout (M3.3 / M1.2 §3).
             Text {
                 id: clock
                 variant: "bodyStrong"
@@ -195,6 +403,13 @@ Window {
                     const hh = String(now.getHours()).padStart(2, "0")
                     const mm = String(now.getMinutes()).padStart(2, "0")
                     return hh + ":" + mm
+                }
+
+                Q.MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: calendarPanel.visible ? calendarPanel.close()
+                                                     : calendarPanel.openAbove(clock)
                 }
 
                 Timer {
@@ -213,11 +428,11 @@ Window {
         }
     }
 
-    // Application launcher (M3.4) — real XDG index via BxApps.
+    // ---- Launcher (M3.4) — tabs, favorites, recent, keyboard ----
     Popover {
         id: launcherPanel
-        width: 520
-        height: 420
+        width: 560
+        height: 460
         closePolicy: C.Popup.CloseOnEscape | C.Popup.CloseOnPressOutside
 
         contentItem: Q.Column {
@@ -230,11 +445,24 @@ Window {
                 onTextChanged: appsGrid.filter = text
             }
 
+            L.RowLayout {
+                width: parent.width
+                Button { text: qsTr("All"); kind: shellRoot.launcherTab === "all" ? "filled" : "ghost"
+                         onClicked: shellRoot.launcherTab = "all" }
+                Button { text: qsTr("Favorites"); kind: shellRoot.launcherTab === "favorites" ? "filled" : "ghost"
+                         onClicked: shellRoot.launcherTab = "favorites" }
+                Button { text: qsTr("Recent"); kind: shellRoot.launcherTab === "recent" ? "filled" : "ghost"
+                         onClicked: shellRoot.launcherTab = "recent" }
+                L.Item { Layout.fillWidth: true }
+            }
+
             Q.GridView {
                 id: appsGrid
                 width: parent.width
-                height: parent.height - appSearch.height - Theme.space3
+                height: parent.height - appSearch.height - 60
                 clip: true
+                focus: true
+                keyNavigationWraps: true
 
                 property string filter: ""
 
@@ -242,6 +470,17 @@ Window {
                 cellHeight: 88
 
                 model: appProxy
+
+                Keys.onReturnPressed: {
+                    if (currentIndex >= 0) {
+                        const name = appProxy.data(appProxy.index(currentIndex, 0), 258)
+                        if (name !== undefined && name !== "") {
+                            BxApps.launchByName(String(name))
+                            shellRoot.recordLaunch(String(name))
+                            launcherPanel.close()
+                        }
+                    }
+                }
 
                 SortFilterProxyModel {
                     id: appProxy
@@ -253,19 +492,17 @@ Window {
                 }
 
                 delegate: Q.ItemDelegate {
+                    id: appCell
                     width: appsGrid.cellWidth
                     height: appsGrid.cellHeight
 
                     contentItem: Q.Column {
                         spacing: Theme.space1
-                        // Real freedesktop theme icon lookup (M2.6) via
-                        // image://bytwx-icons/<desktop-entry icon>.
                         Image {
                             source: icon && icon !== ""
                                     ? "image://bytwx-icons/" + icon : ""
                             sourceSize: Qt.size(32, 32)
-                            width: 32
-                            height: 32
+                            width: 32; height: 32
                             fillMode: Image.PreserveAspectFit
                             anchors.horizontalCenter: parent.horizontalCenter
                         }
@@ -279,9 +516,15 @@ Window {
                         }
                     }
 
-                    onClicked: {
-                        BxApps.launch(index)
-                        launcherPanel.close()
+                    onClicked: (mouse) => {
+                        if (mouse.button === Qt.RightButton) {
+                            appsGrid.currentIndex = index
+                            launcherAppMenu.popup()
+                        } else {
+                            BxApps.launch(index)
+                            shellRoot.recordLaunch(name)
+                            launcherPanel.close()
+                        }
                     }
                 }
             }
@@ -295,5 +538,132 @@ Window {
                 color: Theme.textSecondary
             }
         }
+    }
+
+    Menu {
+        id: launcherAppMenu
+        Q.ListModel {
+            id: launcherAppMenuModel
+            ListElement { label: "Pin/Unpin favorite"; iconName: "act-edit" }
+        }
+        model: launcherAppMenuModel
+        onActivated: shellRoot.toggleFavorite(
+            String(appProxy.data(appProxy.index(appsGrid.currentIndex, 0), 258) || ""))
+    }
+
+    // ---- Flyouts ----
+    QuickSettingsPanel {
+        id: quickSettingsPanel
+    }
+
+    NotificationPanel {
+        id: notificationPanel
+    }
+
+    // Calendar flyout (M3.3) — real month grid; agenda needs a calendar
+    // source (planned, not faked).
+    Popover {
+        id: calendarPanel
+        width: 300
+        height: 350
+
+        property date shown: new Date()
+
+        contentItem: Q.Column {
+            spacing: Theme.space2
+
+            L.RowLayout {
+                width: parent.width
+                Button { text: "←"; kind: "ghost"
+                         onClicked: calendarPanel.shown = new Date(calendarPanel.shown.getFullYear(), calendarPanel.shown.getMonth() - 1, 1) }
+                Text {
+                    variant: "bodyStrong"
+                    Layout.fillWidth: true
+                    horizontalAlignment: Q.Text.AlignHCenter
+                    text: calendarPanel.shown.toLocaleDateString(Qt.locale(), "MMMM yyyy")
+                    color: Theme.textPrimary
+                }
+                Button { text: "→"; kind: "ghost"
+                         onClicked: calendarPanel.shown = new Date(calendarPanel.shown.getFullYear(), calendarPanel.shown.getMonth() + 1, 1) }
+            }
+
+            Q.Grid {
+                columns: 7
+                columnSpacing: 2
+                rowSpacing: 2
+                anchors.horizontalCenter: parent.horizontalCenter
+
+                Repeater {
+                    model: ["M", "T", "W", "T", "F", "S", "S"]
+                    delegate: Text {
+                        required property string modelData
+                        variant: "label"
+                        text: modelData
+                        color: Theme.textDisabled
+                        width: 38; height: 24
+                        horizontalAlignment: Q.Text.AlignHCenter
+                        verticalAlignment: Q.Text.AlignVCenter
+                    }
+                }
+
+                Repeater {
+                    model: {
+                        const first = new Date(calendarPanel.shown.getFullYear(),
+                                               calendarPanel.shown.getMonth(), 1)
+                        const daysInMonth = new Date(calendarPanel.shown.getFullYear(),
+                                                     calendarPanel.shown.getMonth() + 1, 0).getDate()
+                        let offset = first.getDay() - 1
+                        if (offset < 0) offset = 6
+                        const cells = []
+                        for (let i = 0; i < offset; ++i) cells.push(0)
+                        for (let d = 1; d <= daysInMonth; ++d) cells.push(d)
+                        return cells
+                    }
+
+                    delegate: Q.Rectangle {
+                        id: dayCell
+                        required property int modelData
+                        readonly property bool isToday: {
+                            const now = new Date()
+                            return modelData === now.getDate()
+                                   && calendarPanel.shown.getMonth() === now.getMonth()
+                                   && calendarPanel.shown.getFullYear() === now.getFullYear()
+                        }
+                        width: 38; height: 30
+                        radius: Theme.radiusFull
+                        color: isToday ? Theme.accent : "transparent"
+
+                        Text {
+                            anchors.centerIn: parent
+                            variant: dayCell.isToday ? "bodyStrong" : "body"
+                            text: dayCell.modelData === 0 ? "" : String(dayCell.modelData)
+                            color: dayCell.isToday ? Theme.textOnAccent : Theme.textPrimary
+                        }
+                    }
+                }
+            }
+
+            Text {
+                variant: "captionSmall"
+                text: qsTr("Agenda: needs a calendar source (planned).")
+                color: Theme.textDisabled
+            }
+        }
+    }
+
+    // ---- Notification banner (M3.7) — top center, honors DND ----
+    Toast {
+        id: banner
+        timeoutMs: 5000
+        anchors.centerIn: parent
+    }
+
+    Component.onCompleted: {
+        BxNotifications.notificationArrived.connect(function (id, appName, summary, body, actions) {
+            notificationPanel.push(id, appName, summary, body, actions)
+            if (!BxQuick.doNotDisturb) {
+                banner.show(summary !== "" ? summary : appName, body !== "" ? qsTr("View") : "")
+            }
+        })
     }
 }

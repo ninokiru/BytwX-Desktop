@@ -22,6 +22,10 @@ qt_add_executable(bytwx-shell
     src/shell/bxsettingsclient.cpp
     src/shell/bxappindex.cpp
     src/shell/bxthemeiconprovider.cpp
+    src/shell/bxquicksettings.cpp
+    src/shell/bxnotifications.cpp
+    src/shell/bxtray.cpp
+    src/shell/bxdesktopicons.cpp
 )
 
 qt_add_qml_module(bytwx-shell

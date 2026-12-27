@@ -31,6 +31,7 @@ QVariant AppIndex::data(const QModelIndex& index, int role) const {
     case NameRole: return entry.name;
     case ExecRole: return entry.exec;
     case IconRole: return entry.icon;
+    case CategoriesRole: return entry.categories;
     default: return {};
     }
 }
@@ -40,6 +41,7 @@ QHash<int, QByteArray> AppIndex::roleNames() const {
         {NameRole, "name"},
         {ExecRole, "exec"},
         {IconRole, "icon"},
+        {CategoriesRole, "categories"},
     };
 }
 
@@ -77,7 +79,7 @@ std::optional<AppEntry> AppIndex::parseDesktopFile(const QString& path) {
 
     // Minimal freedesktop .desktop parsing (real file format, no external dep).
     bool inDesktopSection = false;
-    QString name, exec, icon;
+    QString name, exec, icon, categories;
     bool noDisplay = false;
 
     while (!file.atEnd()) {
@@ -104,6 +106,8 @@ std::optional<AppEntry> AppIndex::parseDesktopFile(const QString& path) {
             exec = value;
         } else if (key == QStringLiteral("Icon")) {
             icon = value;
+        } else if (key == QStringLiteral("Categories")) {
+            categories = value;
         } else if (key == QStringLiteral("NoDisplay")) {
             noDisplay = value.compare(QLatin1String("true"), Qt::CaseInsensitive) == 0;
         }
@@ -112,7 +116,7 @@ std::optional<AppEntry> AppIndex::parseDesktopFile(const QString& path) {
     if (name.isEmpty() || exec.isEmpty() || noDisplay) {
         return std::nullopt;
     }
-    return AppEntry{name, exec, icon, path};
+    return AppEntry{name, exec, icon, path, categories};
 }
 
 QVector<AppEntry> AppIndex::scanDirs() const {
@@ -149,6 +153,16 @@ void AppIndex::refresh() {
     endResetModel();
     emit countChanged();
     setupWatcher();
+}
+
+bool AppIndex::launchByName(const QString& appName) const {
+    for (int i = 0; i < m_entries.size(); ++i) {
+        if (m_entries.at(i).name.compare(appName, Qt::CaseInsensitive) == 0) {
+            launch(i);
+            return true;
+        }
+    }
+    return false;
 }
 
 void AppIndex::launch(int row) const {
