@@ -21,18 +21,19 @@ Window {
     color: Theme.background
 
     // Read through the `values` map so the binding re-evaluates on change.
+    // Fallback: bundled default wallpaper (assets/wallpaper.png).
     readonly property string wallpaper: {
         const v = BxSettings.values["personalization.wallpaper"]
-        return v === undefined ? "" : String(v)
+        return v === undefined || String(v) === ""
+               ? Qt.resolvedUrl("wallpaper.png") : String(v)
     }
 
     // Desktop surface (M3.2)
     Image {
         id: wallpaperImage
         anchors.fill: parent
-        source: shellRoot.wallpaper !== "" ? shellRoot.wallpaper : ""
+        source: shellRoot.wallpaper
         fillMode: Image.PreserveAspectCrop
-        visible: shellRoot.wallpaper !== ""
     }
 
     Q.MouseArea {
@@ -86,6 +87,12 @@ Window {
             spacing: Theme.space2
             anchors.fill: parent
 
+            Image {
+                source: Qt.resolvedUrl("logo.png")
+                width: 64
+                height: 64
+                fillMode: Image.PreserveAspectFit
+            }
             Text {
                 variant: "heading2"
                 text: "BytwX Desktop Environment"
@@ -93,7 +100,7 @@ Window {
             }
             Text {
                 variant: "body"
-                text: "Independent Linux desktop environment.\nDesign System v0.0.1 · Platform Core v0.0.1"
+                text: "Independent Linux desktop environment.\nDesign System v0.0.3 · Platform Core v0.0.1"
                 color: Theme.textSecondary
             }
         }

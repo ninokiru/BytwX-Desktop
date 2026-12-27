@@ -28,6 +28,9 @@ qt_add_qml_module(bytwx-shell
     VERSION 1.0
     QML_FILES
         src/shell/Shell.qml
+    RESOURCES
+        assets/wallpaper.png
+        assets/logo.png
 )
 
 target_link_libraries(bytwx-shell PRIVATE
