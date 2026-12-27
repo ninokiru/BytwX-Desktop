@@ -166,7 +166,6 @@ Window {
     Q.MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.RightButton
-        z: -1
         onClicked: (mouse) => {
             if (mouse.button === Qt.RightButton) desktopMenu.popup()
         }
@@ -359,7 +358,7 @@ Window {
                 width: 32; height: 32
                 contentItem: Q.Item {
                     Icon {
-                        name: "act-copy"
+                        name: "sys-notification"
                         size: 16
                         color: Theme.textPrimary
                         anchors.centerIn: parent
@@ -473,7 +472,7 @@ Window {
 
                 Keys.onReturnPressed: {
                     if (currentIndex >= 0) {
-                        const name = appProxy.data(appProxy.index(currentIndex, 0), 258)
+                        const name = appProxy.data(appProxy.index(currentIndex, 0), "name")
                         if (name !== undefined && name !== "") {
                             BxApps.launchByName(String(name))
                             shellRoot.recordLaunch(String(name))
@@ -548,7 +547,7 @@ Window {
         }
         model: launcherAppMenuModel
         onActivated: shellRoot.toggleFavorite(
-            String(appProxy.data(appProxy.index(appsGrid.currentIndex, 0), 258) || ""))
+            String(appProxy.data(appProxy.index(appsGrid.currentIndex, 0), "name") || ""))
     }
 
     // ---- Flyouts ----
@@ -645,7 +644,7 @@ Window {
 
             Text {
                 variant: "captionSmall"
-                text: qsTr("Agenda: needs a calendar source (planned).")
+                text: qsTr("No calendar source connected")
                 color: Theme.textDisabled
             }
         }
@@ -655,10 +654,15 @@ Window {
     Toast {
         id: banner
         timeoutMs: 5000
-        anchors.centerIn: parent
+        x: (shellRoot.width - width) / 2
+        y: 64
     }
 
     Component.onCompleted: {
+        // Connect ONCE — repeated connects inside the handler stack up.
+        banner.actionClicked.connect(function () {
+            notificationPanel.openAbove(notifButton)
+        })
         BxNotifications.notificationArrived.connect(function (id, appName, summary, body, actions) {
             notificationPanel.push(id, appName, summary, body, actions)
             if (!BxQuick.doNotDisturb) {

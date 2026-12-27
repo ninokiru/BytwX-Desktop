@@ -54,7 +54,7 @@ Popover {
         Text {
             visible: root.unread === 0
             variant: "body"
-            text: qsTr("No notifications.")
+            text: qsTr("No notifications")
             color: Theme.textSecondary
         }
 
