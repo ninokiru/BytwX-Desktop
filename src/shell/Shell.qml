@@ -440,8 +440,11 @@ Window {
             SearchField {
                 id: appSearch
                 width: parent.width
-                placeholderText: qsTr("Search applications…")
-                onTextChanged: appsGrid.filter = text
+                placeholderText: qsTr("Search…")
+                onTextChanged: {
+                    appsGrid.filter = text
+                    unifiedResults.results = BxSearch.search(text)
+                }
             }
 
             L.RowLayout {
@@ -455,10 +458,69 @@ Window {
                 L.Item { Layout.fillWidth: true }
             }
 
+            // Unified results (M3.9): apps > settings pages > files.
+            Q.ListView {
+                id: unifiedResults
+                width: parent.width
+                height: 180
+                visible: appsGrid.filter !== "" && results.length > 0
+                clip: true
+                spacing: Theme.space1
+
+                property var results: []
+
+                delegate: Q.ItemDelegate {
+                    id: resultRow
+                    required property int index
+                    required property var modelData
+                    width: unifiedResults.width
+                    height: 40
+
+                    background: Q.Rectangle {
+                        radius: Theme.radiusSm
+                        color: resultRow.hovered ? Theme.interactiveHover : "transparent"
+                    }
+                    contentItem: L.RowLayout {
+                        spacing: Theme.space2
+                        Icon {
+                            name: resultRow.modelData.type === "app" ? "app-files"
+                                : resultRow.modelData.type === "settings" ? "app-settings"
+                                : "file-doc"
+                            size: 16
+                            color: Theme.textSecondary
+                        }
+                        Text {
+                            variant: "body"
+                            text: resultRow.modelData.title
+                            color: Theme.textPrimary
+                            Layout.fillWidth: true
+                            elide: Q.Text.ElideRight
+                        }
+                        Text {
+                            variant: "captionSmall"
+                            text: resultRow.modelData.subtitle
+                            color: Theme.textDisabled
+                        }
+                    }
+                    onClicked: {
+                        const r = resultRow.modelData
+                        if (r.type === "app") {
+                            BxApps.launchByName(r.action)
+                            shellRoot.recordLaunch(r.action)
+                        } else if (r.type === "settings") {
+                            BxApps.launchByName("Settings")
+                        } else {
+                            BxSearch.openPath(r.action)
+                        }
+                        launcherPanel.close()
+                    }
+                }
+            }
+
             Q.GridView {
                 id: appsGrid
                 width: parent.width
-                height: parent.height - appSearch.height - 60
+                height: parent.height - appSearch.height - 60 - (unifiedResults.visible ? unifiedResults.height : 0)
                 clip: true
                 focus: true
                 keyNavigationWraps: true
@@ -642,9 +704,35 @@ Window {
                 }
             }
 
+            Repeater {
+                model: BxCalendar.eventsFor(calendarPanel.shown.getFullYear(),
+                                            calendarPanel.shown.getMonth() + 1)
+
+                delegate: L.RowLayout {
+                    required property var modelData
+                    width: parent.width
+                    Text {
+                        variant: "captionSmall"
+                        text: modelData.date.slice(-2)
+                        color: Theme.accent
+                        Layout.preferredWidth: 24
+                    }
+                    Text {
+                        variant: "caption"
+                        text: modelData.summary
+                        color: Theme.textPrimary
+                        elide: Q.Text.ElideRight
+                        Layout.fillWidth: true
+                    }
+                }
+            }
+
             Text {
                 variant: "captionSmall"
-                text: qsTr("No calendar source connected")
+                visible: BxCalendar.eventsFor(calendarPanel.shown.getFullYear(),
+                                              calendarPanel.shown.getMonth() + 1).length === 0
+                text: BxCalendar.loaded ? qsTr("No events this month")
+                                        : qsTr("Set a calendar file in Settings")
                 color: Theme.textDisabled
             }
         }
@@ -663,11 +751,21 @@ Window {
         banner.actionClicked.connect(function () {
             notificationPanel.openAbove(notifButton)
         })
+        // Restore persisted history (M3.7 persistence).
+        notificationPanel.history = BxNotifications.loadHistory()
+        notificationPanel.historyChanged.connect(function () {
+            BxNotifications.saveHistory(notificationPanel.history.slice(0, 50))
+        })
         BxNotifications.notificationArrived.connect(function (id, appName, summary, body, actions) {
             notificationPanel.push(id, appName, summary, body, actions)
             if (!BxQuick.doNotDisturb) {
                 banner.show(summary !== "" ? summary : appName, body !== "" ? qsTr("View") : "")
             }
         })
+        // Calendar source from settings (M3.3).
+        const ics = BxSettings.values["calendar.icsPath"]
+        if (ics !== undefined && String(ics) !== "") {
+            BxCalendar.icsPath = String(ics)
+        }
     }
 }

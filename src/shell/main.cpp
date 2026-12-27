@@ -14,8 +14,10 @@
 #include <QQuickStyle>
 
 #include "bxappindex.h"
+#include "bxcalendar.h"
 #include "bxdesktopicons.h"
 #include "bxnotifications.h"
+#include "bxsearch.h"
 #include "bxquicksettings.h"
 #include "bxsettingsclient.h"
 #include "bxthemeiconprovider.h"
@@ -36,6 +38,8 @@ int main(int argc, char *argv[]) {
     BytwX::NotificationServer notificationServer;
     BytwX::TrayModel trayModel;
     BytwX::DesktopIconsModel desktopIcons;
+    BytwX::SearchProvider searchProvider;
+    BytwX::CalendarSource calendarSource;
 
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("BxSettings"), &settingsClient);
@@ -44,6 +48,9 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty(QStringLiteral("BxTray"), &trayModel);
     engine.rootContext()->setContextProperty(QStringLiteral("BxDesktop"), &desktopIcons);
     engine.rootContext()->setContextProperty(QStringLiteral("BxNotifications"), &notificationServer);
+    engine.rootContext()->setContextProperty(QStringLiteral("BxSearch"), &searchProvider);
+    engine.rootContext()->setContextProperty(QStringLiteral("BxCalendar"), &calendarSource);
+    searchProvider.setAppIndex(&appIndex);
     if (!notificationServer.registerService()) {
         qWarning() << "org.freedesktop.Notifications not owned — banners disabled";
     }

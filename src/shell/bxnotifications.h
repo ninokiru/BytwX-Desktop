@@ -26,6 +26,8 @@ public:
     Q_INVOKABLE bool registerService();
 
     Q_INVOKABLE void emitAction(uint id, const QString& actionKey);
+    Q_INVOKABLE QVariantList loadHistory() const;
+    Q_INVOKABLE void saveHistory(const QVariantList& history) const;
 
 public slots:
     // org.freedesktop.Notifications

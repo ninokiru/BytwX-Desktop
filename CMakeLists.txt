@@ -26,6 +26,8 @@ qt_add_executable(bytwx-shell
     src/shell/bxnotifications.cpp
     src/shell/bxtray.cpp
     src/shell/bxdesktopicons.cpp
+    src/shell/bxsearch.cpp
+    src/shell/bxcalendar.cpp
 )
 
 qt_add_qml_module(bytwx-shell

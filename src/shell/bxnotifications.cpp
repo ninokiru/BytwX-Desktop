@@ -2,6 +2,12 @@
 
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
+#include <QDir>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QStandardPaths>
 
 namespace BytwX {
 
@@ -22,6 +28,38 @@ bool NotificationServer::registerService() {
         QStringLiteral("org.freedesktop.Notifications"),
         QDBusConnectionInterface::ReplaceExistingService,
         QDBusConnectionInterface::AllowReplacement);
+}
+
+static QString historyPath() {
+    const QString base = QStandardPaths::writableLocation(QStandardPaths::AppStateLocation);
+    return base + QStringLiteral("/bytwx/notifications.json");
+}
+
+QVariantList NotificationServer::loadHistory() const {
+    QFile file(historyPath());
+    if (!file.open(QIODevice::ReadOnly)) {
+        return {};
+    }
+    const QJsonDocument doc = QJsonDocument::fromJson(file.readAll());
+    QVariantList out;
+    const QJsonArray arr = doc.array();
+    for (const QJsonValue& v : arr) {
+        out.append(v.toObject().toVariantMap());
+    }
+    return out;
+}
+
+void NotificationServer::saveHistory(const QVariantList& history) const {
+    const QString path = historyPath();
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QJsonArray arr;
+    for (const QVariant& v : history) {
+        arr.append(QJsonObject::fromVariantMap(v.toMap()));
+    }
+    QFile file(path);
+    if (file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        file.write(QJsonDocument(arr).toJson(QJsonDocument::Compact));
+    }
 }
 
 void NotificationServer::emitAction(uint id, const QString& actionKey) {
