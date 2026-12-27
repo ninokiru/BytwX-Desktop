@@ -42,3 +42,10 @@ jobs:
       - name: Show build errors
         if: failure()
         run: grep -iE "error" build.log | head -60 | sed 's/^/::error::/' || echo "::error::no matches"
+
+      - name: Unit tests (toplevel state, M4-Labwc)
+        run: ctest --test-dir build --output-on-failure 2>&1 | tee tests.log
+
+      - name: Show test failures
+        if: failure()
+        run: grep -B2 -A8 "FAILED|test result" tests.log | head -60 | sed 's/^/::error::/' || true
