@@ -53,7 +53,7 @@ void SettingsClient::connectChangedSignal() {
 
 void SettingsClient::onSettingsChanged(const QString& key, const QDBusVariant& value) {
     m_cache.insert(key, value.variant());
-    emit keyChanged(key);
+    emit valuesChanged();
 }
 
 QVariant SettingsClient::value(const QString& key, const QVariant& fallback) const {
@@ -89,10 +89,7 @@ void SettingsClient::fetchAll() {
                 QDBusPendingReply<QVariantMap> reply = *w;
                 if (!reply.isError()) {
                     m_cache = reply.value();
-                    const QStringList keys = m_cache.keys();
-                    for (const QString& k : keys) {
-                        emit keyChanged(k);
-                    }
+                    emit valuesChanged();
                 }
                 w->deleteLater();
             });

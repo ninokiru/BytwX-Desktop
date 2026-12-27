@@ -20,7 +20,11 @@ Window {
     title: qsTr("BytwX")
     color: Theme.background
 
-    readonly property string wallpaper: BxSettings.value("personalization.wallpaper", "")
+    // Read through the `values` map so the binding re-evaluates on change.
+    readonly property string wallpaper: {
+        const v = BxSettings.values["personalization.wallpaper"]
+        return v === undefined ? "" : String(v)
+    }
 
     // Desktop surface (M3.2)
     Image {
