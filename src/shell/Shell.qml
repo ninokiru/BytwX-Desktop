@@ -1,11 +1,239 @@
-import QtQuick
+import QtQuick as Q
+import QtQuick.Controls as C
+import QtQuick.Dialogs as D
+import QtQuick.Layouts as L
+import QtCore
+import BytwX.Core
+import BytwX.Primitives
+import BytwX.Controls
 
-// Shell root surface — placeholder window for the runtime skeleton.
-// Panel, launcher, overview and window management land per Phase-3/M3.x.
+// BytwX Shell root (Phase-3 M3.1/M3.2/M3.3/M3.4 skeleton).
+//
+// Real functionality: wallpaper from org.bytwx.Settings, XDG app launcher,
+// clock, desktop context menu. Window management (M3.4/M3.8) requires the
+// compositor integration milestone and is not stubbed here (dev rule 8).
 Window {
+    id: shellRoot
+
     visible: true
-    width: 800
-    height: 600
-    title: qsTr("BytwX Shell")
-    color: "#14161A"
+    visibility: Window.Maximized
+    title: qsTr("BytwX")
+    color: Theme.background
+
+    readonly property string wallpaper: BxSettings.value("personalization.wallpaper", "")
+
+    // Desktop surface (M3.2)
+    Image {
+        id: wallpaperImage
+        anchors.fill: parent
+        source: shellRoot.wallpaper !== "" ? shellRoot.wallpaper : ""
+        fillMode: Image.PreserveAspectCrop
+        visible: shellRoot.wallpaper !== ""
+    }
+
+    Q.MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.RightButton
+        onClicked: (mouse) => {
+            if (mouse.button === Qt.RightButton) {
+                desktopMenu.popup()
+            }
+        }
+    }
+
+    Menu {
+        id: desktopMenu
+
+        Q.ListModel {
+            id: desktopMenuModel
+            ListElement { label: "Change Wallpaper…"; iconName: "act-edit" }
+            ListElement { separator: true }
+            ListElement { label: "About BytwX"; iconName: "st-info" }
+        }
+        model: desktopMenuModel
+
+        onActivated: (index) => {
+            const item = desktopMenuModel.get(index)
+            if (item.label === "Change Wallpaper…") {
+                wallpaperDialog.open()
+            } else if (item.label === "About BytwX") {
+                aboutDialog.open()
+            }
+        }
+    }
+
+    D.FileDialog {
+        id: wallpaperDialog
+        title: qsTr("Choose wallpaper")
+        currentFolder: StandardPaths.writableLocation(StandardPaths.PicturesLocation)
+        nameFilters: [qsTr("Images (*.png *.jpg *.jpeg *.webp)")]
+        onAccepted: {
+            BxSettings.setValue("personalization.wallpaper", selectedFile.toString())
+        }
+    }
+
+    Dialog {
+        id: aboutDialog
+        title: qsTr("About BytwX")
+        standardButtons: C.Dialog.Close
+        width: 360
+
+        Q.Column {
+            spacing: Theme.space2
+            anchors.fill: parent
+
+            Text {
+                variant: "heading2"
+                text: "BytwX Desktop Environment"
+                color: Theme.textPrimary
+            }
+            Text {
+                variant: "body"
+                text: "Independent Linux desktop environment.\nDesign System v0.0.1 · Platform Core v0.0.1"
+                color: Theme.textSecondary
+            }
+        }
+    }
+
+    // Panel (M3.3) — bottom bar: launcher button, running section (pending
+    // compositor API), clock with calendar flyout pending (M1.2 §3).
+    Surface {
+        id: panel
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: Theme.panelHeight
+        elevation: 0
+        bordered: true
+
+        Q.Row {
+            anchors.fill: parent
+            anchors.leftMargin: Theme.space3
+            spacing: Theme.space2
+
+            Button {
+                id: launcherButton
+                text: qsTr("Apps")
+                kind: launcherPanel.visible ? "filled" : "ghost"
+                anchors.verticalCenter: parent.verticalCenter
+                onClicked: {
+                    if (launcherPanel.visible) {
+                        launcherPanel.close()
+                    } else {
+                        launcherPanel.x = launcherButton.x
+                        launcherPanel.y = panel.y - launcherPanel.height - Theme.space2
+                        launcherPanel.open()
+                    }
+                }
+            }
+
+            L.Item { Layout.fillWidth: true }
+
+            Text {
+                id: clock
+                variant: "bodyStrong"
+                anchors.verticalCenter: parent.verticalCenter
+                rightPadding: Theme.space4
+                color: Theme.textPrimary
+
+                text: {
+                    const now = new Date()
+                    const hh = String(now.getHours()).padStart(2, "0")
+                    const mm = String(now.getMinutes()).padStart(2, "0")
+                    return hh + ":" + mm
+                }
+
+                Timer {
+                    interval: 1000
+                    running: true
+                    repeat: true
+                    triggeredOnStart: true
+                    onTriggered: clock.text = {
+                        const now = new Date()
+                        const hh = String(now.getHours()).padStart(2, "0")
+                        const mm = String(now.getMinutes()).padStart(2, "0")
+                        return hh + ":" + mm
+                    }
+                }
+            }
+        }
+    }
+
+    // Application launcher (M3.4) — real XDG index via BxApps.
+    Popover {
+        id: launcherPanel
+        width: 520
+        height: 420
+        closePolicy: C.Popup.CloseOnEscape | C.Popup.CloseOnPressOutside
+
+        contentItem: Q.Column {
+            spacing: Theme.space3
+
+            SearchField {
+                id: appSearch
+                width: parent.width
+                placeholderText: qsTr("Search applications…")
+                onTextChanged: appsGrid.filter = text
+            }
+
+            Q.GridView {
+                id: appsGrid
+                width: parent.width
+                height: parent.height - appSearch.height - Theme.space3
+                clip: true
+
+                property string filter: ""
+
+                cellWidth: width / 4
+                cellHeight: 88
+
+                model: appProxy
+
+                SortFilterProxyModel {
+                    id: appProxy
+                    sourceModel: BxApps
+                    filterRoleName: "name"
+                    filterString: "*" + appsGrid.filter + "*"
+                    filterSyntax: SortFilterProxyModel.Wildcard
+                    filterCaseSensitivity: Qt.CaseInsensitive
+                }
+
+                delegate: Q.ItemDelegate {
+                    width: appsGrid.cellWidth
+                    height: appsGrid.cellHeight
+
+                    contentItem: Q.Column {
+                        spacing: Theme.space1
+                        Icon {
+                            name: "app-files" // placeholder until icon theme lookup lands (M2.6)
+                            size: 32
+                            anchors.horizontalCenter: parent.horizontalCenter
+                        }
+                        Text {
+                            variant: "caption"
+                            text: name
+                            width: parent.width
+                            horizontalAlignment: Q.Text.AlignHCenter
+                            elide: Q.Text.ElideRight
+                            color: Theme.textPrimary
+                        }
+                    }
+
+                    onClicked: {
+                        BxApps.launch(index)
+                        launcherPanel.close()
+                    }
+                }
+            }
+
+            Text {
+                visible: appsGrid.count === 0
+                variant: "body"
+                text: BxSettings.connected
+                      ? qsTr("No applications match.")
+                      : qsTr("Settings daemon offline — launcher works, preferences unavailable.")
+                color: Theme.textSecondary
+            }
+        }
+    }
 }

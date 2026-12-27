@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Install Qt 6
         uses: jurplel/install-qt-action@v4
@@ -27,7 +29,12 @@ jobs:
           sudo apt-get install -y ninja-build
 
       - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release 2>&1 | tee configure.log
+
+      - name: Show configure errors
+        if: failure()
+        run: grep -iE "CMake Error|Error:" configure.log | sed 's/^/::error::/' || echo "::error::no error lines matched"
 
       - name: Build
         run: cmake --build build

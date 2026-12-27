@@ -4,12 +4,23 @@ project(BytwXDesktop VERSION 0.1.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Qml Quick)
+find_package(Qt6 REQUIRED COMPONENTS Qml Quick QuickControls2 QuickEffects DBus)
 
 qt_standard_project_setup()
 
+# ---------------------------------------------------------------------------
+# BytwX-Design-System — consumed as a tagged release (ARCHITECTURE.md §4.3).
+# Pinned via the git submodule in external/ (checkout at tag v0.0.2).
+# ---------------------------------------------------------------------------
+add_subdirectory(external/BytwX-Design-System)
+
+# ---------------------------------------------------------------------------
+# bytwx-shell — Phase-3 M3.1 runtime skeleton.
+# ---------------------------------------------------------------------------
 qt_add_executable(bytwx-shell
     src/shell/main.cpp
+    src/shell/bxsettingsclient.cpp
+    src/shell/bxappindex.cpp
 )
 
 qt_add_qml_module(bytwx-shell
@@ -19,4 +30,13 @@ qt_add_qml_module(bytwx-shell
         src/shell/Shell.qml
 )
 
-target_link_libraries(bytwx-shell PRIVATE Qt6::Quick)
+target_link_libraries(bytwx-shell PRIVATE
+    Qt6::Quick
+    Qt6::QuickControls2
+    Qt6::DBus
+    bytwx-coreplugin
+    bytwx-primitivesplugin
+    bytwx-controlsplugin
+)
+
+target_include_directories(bytwx-shell PRIVATE src/shell)
