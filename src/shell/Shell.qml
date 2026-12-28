@@ -934,5 +934,17 @@ Window {
         if (ics !== undefined && String(ics) !== "") {
             BxCalendar.icsPath = String(ics)
         }
+
+        // Layer-shell: dock panel as compositor layer surface (M3.1/Phase 2).
+        if (BxLayerShell.available) {
+            // Anchor bits: top=1, bottom=2, left=4, right=8
+            // bottom|left|right = 6 → full-width bar at bottom edge
+            BxLayerShell.attachLayerSurface(
+                shellRoot, "bottom", 6,
+                shellRoot.panelHeight, "bytwx-panel")
+            console.log("LayerShell: panel attached as layer surface")
+        } else {
+            console.log("LayerShell: not available — panel stays as regular window")
+        }
     }
 }

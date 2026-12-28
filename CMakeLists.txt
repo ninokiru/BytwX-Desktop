@@ -30,11 +30,14 @@ qt_add_executable(bytwx-shell
     src/shell/bxcalendar.cpp
     src/shell/bxshellservice.cpp
     src/wayland/bxtoplevels.cpp
+    src/wayland/bxlayershell.cpp
 )
 
 # wlr-foreign-toplevel-management client code (M4-Labwc milestone).
 qt_generate_wayland_protocol_client_sources(bytwx-shell
-    FILES src/wayland/wlr-foreign-toplevel-management-unstable-v1.xml
+    FILES
+        src/wayland/wlr-foreign-toplevel-management-unstable-v1.xml
+        src/wayland/wlr-layer-shell-unstable-v1.xml
 )
 
 qt_add_qml_module(bytwx-shell
