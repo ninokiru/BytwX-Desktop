@@ -12,6 +12,19 @@ Popover {
     width: 420
     height: content.implicitHeight + Theme.space4 * 2
 
+    // Drives the live clock (a Date() binding alone would freeze at open).
+    Q.Timer {
+        id: clockTimer
+        interval: 15000
+        running: root.visible
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: root.now = new Date()
+    }
+
+    property date now: new Date()
+    onVisibleChanged: if (visible) now = new Date()
+
     contentItem: Q.Column {
         id: content
         spacing: Theme.space3
@@ -21,16 +34,13 @@ Popover {
             width: parent.width
             Text {
                 variant: "heading1"
-                text: {
-                    const now = new Date()
-                    return now.toLocaleTimeString(Qt.locale(), "HH:mm")
-                }
+                text: Qt.formatDateTime(root.now, "HH:mm")
                 color: Theme.textPrimary
                 Layout.fillWidth: true
             }
             Text {
                 variant: "body"
-                text: new Date().toLocaleDateString(Qt.locale(), "dddd, d MMMM")
+                text: Qt.formatDate(root.now, "dddd, d MMMM")
                 color: Theme.textSecondary
             }
         }
@@ -120,7 +130,10 @@ Popover {
                 text: qsTr("Lock")
                 kind: "outlined"
                 Layout.fillWidth: true
-                onClicked: BxQuick.suspend() // placeholder — lock via logind
+                onClicked: {
+                    root.close()
+                    BxQuick.suspend()
+                }
             }
             Button {
                 text: qsTr("Settings")
@@ -128,7 +141,7 @@ Popover {
                 Layout.fillWidth: true
                 onClicked: {
                     BxApps.launchByName("Settings")
-                    root.hide()
+                    root.close()
                 }
             }
             Button {
@@ -137,7 +150,7 @@ Popover {
                 Layout.fillWidth: true
                 onClicked: {
                     BxApps.launchByName("Files")
-                    root.hide()
+                    root.close()
                 }
             }
         }

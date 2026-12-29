@@ -24,6 +24,25 @@ bool QuickSettings::hasService(const QString& service) {
     return QDBusConnection::sessionBus().interface()->isServiceRegistered(service);
 }
 
+QVariant QuickSettings::callDaemonProperty(const QString& service, const QString& name) {
+    // zbus daemons expose #[zbus(property)] via org.freedesktop.DBus.Properties,
+    // NOT as interface methods. Calling them as methods fails with UnknownMethod.
+    QDBusInterface props(service, QStringLiteral("/org/bytwx/") + service.section('.', 2),
+                         QStringLiteral("org.freedesktop.DBus.Properties"),
+                         QDBusConnection::sessionBus());
+    if (!props.isValid()) {
+        return {};
+    }
+    const QDBusMessage reply = props.call(QDBus::Block, QStringLiteral("Get"),
+                                          service + QStringLiteral(".v1"), name);
+    if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty()) {
+        return {};
+    }
+    // Get returns a QDBusVariant wrapping the value.
+    const QVariant v = reply.arguments().first().value<QDBusVariant>().variant();
+    return v;
+}
+
 QVariant QuickSettings::callDaemon(const QString& service, const QString& method,
                                    const QVariantList& args) {
     QDBusInterface iface(service, QStringLiteral("/org/bytwx/") + service.section('.', 2),
@@ -41,10 +60,11 @@ QVariant QuickSettings::callDaemon(const QString& service, const QString& method
 void QuickSettings::refresh() {
     // Power.
     if (hasService(QStringLiteral("org.bytwx.Power"))) {
-        const QVariant pct = callDaemon(QStringLiteral("org.bytwx.Power"),
-                                        QStringLiteral("BatteryPercent"));
-        const QVariant status = callDaemon(QStringLiteral("org.bytwx.Power"),
-                                           QStringLiteral("BatteryStatus"));
+        // battery_percent/battery_status are zbus properties — read via Properties.Get.
+        const QVariant pct = callDaemonProperty(QStringLiteral("org.bytwx.Power"),
+                                                QStringLiteral("BatteryPercent"));
+        const QVariant status = callDaemonProperty(QStringLiteral("org.bytwx.Power"),
+                                                   QStringLiteral("BatteryStatus"));
         if (pct.isValid() && status.isValid()) {
             m_batteryPercent = pct.toInt();
             m_batteryStatus = status.toString();
@@ -102,11 +122,12 @@ void QuickSettings::setBrightness(int percent) {
 }
 
 void QuickSettings::setWirelessEnabled(bool enabled) {
-    // NM wireless toggle lives behind the network daemon's Bridge? The
-    // daemon exposes WirelessEnabled (read); toggling goes via NM directly
-    // from the daemon — added as SetWirelessEnabled in a follow-up. Honest
-    // state only: no-op when unsupported.
-    Q_UNUSED(enabled);
+    // org.bytwx.Network.v1 SetWirelessEnabled bridges NetworkManager.
+    if (!hasService(QStringLiteral("org.bytwx.Network"))) {
+        return;
+    }
+    callDaemon(QStringLiteral("org.bytwx.Network"),
+               QStringLiteral("SetWirelessEnabled"), {enabled});
     refresh();
 }
 
@@ -118,6 +139,15 @@ void QuickSettings::setBluetoothPowered(bool powered) {
                {powered});
     m_bluetoothPowered = powered;
     emit bluetoothChanged();
+}
+
+void QuickSettings::suspend() {
+    // Session suspend: org.bytwx.Power daemon bridges logind; polkit
+    // confirms interactively at the system bus (fail-closed).
+    if (!hasService(QStringLiteral("org.bytwx.Power"))) {
+        return;
+    }
+    callDaemon(QStringLiteral("org.bytwx.Power"), QStringLiteral("Suspend"));
 }
 
 void QuickSettings::setDoNotDisturb(bool enabled) {

@@ -43,6 +43,8 @@ public:
     Q_INVOKABLE void setWirelessEnabled(bool enabled);
     Q_INVOKABLE void setBluetoothPowered(bool powered);
     Q_INVOKABLE void setDoNotDisturb(bool enabled);
+    // Session power action via org.bytwx.Power daemon (logind bridge, polkit).
+    Q_INVOKABLE void suspend();
 
     Q_INVOKABLE void refresh();
 

@@ -9,6 +9,9 @@ Q.Item {
 
     signal clicked()
 
+    // implicit size so RowLayout/panel measure the pill correctly
+    implicitWidth: 36
+    implicitHeight: 36
     width: 36
     height: 36
 

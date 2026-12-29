@@ -340,7 +340,7 @@ Window {
             // Smart Capsule (Phase 3) — compact live status pill
             SmartCapsule {
                 anchors.verticalCenter: parent.verticalCenter
-                onClicked: homeCenter.visible ? homeCenter.hide()
+                onClicked: homeCenter.visible ? homeCenter.close()
                                               : homeCenter.openAbove(quickSettingsButton)
             }
 
