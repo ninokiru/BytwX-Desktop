@@ -28,6 +28,9 @@ public:
     Q_INVOKABLE void emitAction(uint id, const QString& actionKey);
     Q_INVOKABLE QVariantList loadHistory() const;
     Q_INVOKABLE void saveHistory(const QVariantList& history) const;
+    // QML entry point (QML lookup is case-sensitive; CloseNotification is the
+    // D-Bus slot name — this wrapper keeps the FDO interface untouched).
+    Q_INVOKABLE void closeNotification(uint id) { CloseNotification(id); }
 
 public slots:
     // org.freedesktop.Notifications
