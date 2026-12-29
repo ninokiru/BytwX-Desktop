@@ -8,7 +8,9 @@ qt_add_qml_module(bytwx-overview-tests
         ../OverviewPanel.qml
 )
 qt_generate_wayland_protocol_client_sources(bytwx-overview-tests
-    FILES ../wayland/wlr-foreign-toplevel-management-unstable-v1.xml
+    # Protocol XML lives at src/wayland/ (shared with src/wayland/tests) —
+    # ../wayland/ resolved to nonexistent src/shell/wayland/ (verified).
+    FILES ../../wayland/wlr-foreign-toplevel-management-unstable-v1.xml
 )
 target_link_libraries(bytwx-overview-tests PRIVATE
     Qt6::Quick
