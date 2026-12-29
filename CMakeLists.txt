@@ -73,7 +73,10 @@ target_include_directories(bytwx-shell PRIVATE src/shell src/wayland)
 # ---------------------------------------------------------------------------
 # Unit tests (M7.1): toplevel state logic — runnable without a compositor.
 # ---------------------------------------------------------------------------
-enable_testing()
-add_subdirectory(src/wayland/tests)
-add_subdirectory(src/shell/tests)
+option(BYTWX_BUILD_TESTS "Build unit tests" ON)
+if(BYTWX_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(src/wayland/tests)
+    add_subdirectory(src/shell/tests)
+endif()
 set(BYTWX_QML_IMPORT_DIR "${CMAKE_BINARY_DIR}")

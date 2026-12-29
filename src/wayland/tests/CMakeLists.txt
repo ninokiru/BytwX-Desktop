@@ -1,6 +1,6 @@
 qt_add_executable(bytwx-toplevel-tests toplevel_tests.cpp ../bxtoplevels.cpp)
 qt_generate_wayland_protocol_client_sources(bytwx-toplevel-tests
-    FILES ../wlr-foreign-toplevel-management-unstable-v1.xml
+    FILES ${CMAKE_CURRENT_SOURCE_DIR}/../wlr-foreign-toplevel-management-unstable-v1.xml
 )
 target_link_libraries(bytwx-toplevel-tests PRIVATE
     Qt6::Core
