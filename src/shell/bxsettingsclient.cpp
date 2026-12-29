@@ -66,7 +66,9 @@ void SettingsClient::setValue(const QString& key, const QVariant& value) {
     }
     QDBusMessage call = QDBusMessage::createMethodCall(
         kService, kPath, kInterface, QStringLiteral("Set"));
-    call << key << QDBusVariant(value);
+    // QVariant::fromValue: QDBusVariant→QVariant implicit conversion is not
+    // guaranteed across Qt point releases (apt 6.10 rejects `msg << QDBusVariant`).
+    call << key << QVariant::fromValue(QDBusVariant(value));
     QDBusPendingCall pending = QDBusConnection::sessionBus().asyncCall(call);
     auto* watcher = new QDBusPendingCallWatcher(pending, this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this,
