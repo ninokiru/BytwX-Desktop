@@ -16,6 +16,7 @@
 #include "bxappindex.h"
 #include "bxcalendar.h"
 #include "bxdesktopicons.h"
+#include "bxclipboard.h"
 #include "bxnotifications.h"
 #include "bxsearch.h"
 #include "bxquicksettings.h"
@@ -45,6 +46,7 @@ int main(int argc, char *argv[]) {
     BytwX::CalendarSource calendarSource;
     BytwX::ToplevelManager toplevelManager;
     BytwX::LayerShell layerShell;
+    BytwX::ClipboardManager clipboardManager;
     BytwX::ShellService shellService;
 
     QQmlApplicationEngine engine;
@@ -58,6 +60,7 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty(QStringLiteral("BxCalendar"), &calendarSource);
     engine.rootContext()->setContextProperty(QStringLiteral("BxToplevels"), &toplevelManager);
     engine.rootContext()->setContextProperty(QStringLiteral("BxLayerShell"), &layerShell);
+    engine.rootContext()->setContextProperty(QStringLiteral("BxClipboard"), &clipboardManager);
     engine.rootContext()->setContextProperty(QStringLiteral("BxShellService"), &shellService);
     searchProvider.setAppIndex(&appIndex);
     if (!notificationServer.registerService()) {

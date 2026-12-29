@@ -337,6 +337,13 @@ Window {
                 }
             }
 
+            // Smart Capsule (Phase 3) — compact live status pill
+            SmartCapsule {
+                anchors.verticalCenter: parent.verticalCenter
+                onClicked: homeCenter.visible ? homeCenter.hide()
+                                              : homeCenter.openAbove(quickSettingsButton)
+            }
+
             L.Item { Layout.fillWidth: true }
 
             // System tray (M3.3) — SNI items, activate on click.
@@ -665,6 +672,10 @@ Window {
 
     NotificationPanel {
         id: notificationPanel
+    }
+
+    HomeCenter {
+        id: homeCenter
     }
 
     // Calendar flyout (M3.3) — real month grid; agenda needs a calendar
