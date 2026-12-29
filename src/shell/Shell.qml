@@ -469,12 +469,9 @@ Window {
                     running: true
                     repeat: true
                     triggeredOnStart: true
-                    onTriggered: clock.text = {
-                        const now = new Date()
-                        const hh = String(now.getHours()).padStart(2, "0")
-                        const mm = String(now.getMinutes()).padStart(2, "0")
-                        return hh + ":" + mm
-                    }
+                    // Qt.formatDateTime: qmlcachegen (--bare, Qt 6.10) rejects
+                    // padStart-style string calls in bindings (verified CI).
+                    onTriggered: clock.text = Qt.formatDateTime(new Date(), "HH:mm")
                 }
             }
         }
