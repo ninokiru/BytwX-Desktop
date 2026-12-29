@@ -339,7 +339,7 @@ Window {
 
             // Smart Capsule (Phase 3) — compact live status pill
             SmartCapsule {
-                anchors.verticalCenter: parent.verticalCenter
+                Layout.alignment: Qt.AlignVCenter
                 onClicked: homeCenter.visible ? homeCenter.close()
                                               : homeCenter.openAbove(quickSettingsButton)
             }
