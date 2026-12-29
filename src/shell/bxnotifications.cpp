@@ -74,10 +74,7 @@ uint NotificationServer::Notify(const QString& app_name, uint replaces_id,
     Q_UNUSED(hints);
     Q_UNUSED(expire_timeout);
 
-    const uint id = replaces_id != 0 ? replaces_id : m_nextId++;
-    if (replaces_id == 0) {
-        ++m_nextId;
-    }
+    const uint id = replaces_id != 0 ? replaces_id : m_nextId;
     emit notificationArrived(id, app_name, summary, body, actions);
     return id;
 }

@@ -52,7 +52,7 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty(QStringLiteral("BxApps"), &appIndex);
     engine.rootContext()->setContextProperty(QStringLiteral("BxQuick"), &quickSettings);
     engine.rootContext()->setContextProperty(QStringLiteral("BxTray"), &trayModel);
-    engine.rootContext()->setContextProperty(QStringLiteral("BxDesktop"), &desktopIcons);
+    engine.rootContext()->setContextProperty(QStringLiteral("BxDesktopIcons"), &desktopIcons);
     engine.rootContext()->setContextProperty(QStringLiteral("BxNotifications"), &notificationServer);
     engine.rootContext()->setContextProperty(QStringLiteral("BxSearch"), &searchProvider);
     engine.rootContext()->setContextProperty(QStringLiteral("BxCalendar"), &calendarSource);

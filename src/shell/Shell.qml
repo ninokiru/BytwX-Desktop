@@ -83,16 +83,13 @@ Window {
         return v === undefined ? true : v === true || v === "true"
     }
     readonly property var pinnedApps: {
-        const v = BxSettings.values["panel.pinnedApps"]
-        return v === undefined ? ["Settings", "Files", "Terminal"] : JSON.parse(String(v))
+        try { const v = BxSettings.values["panel.pinnedApps"]; return v === undefined ? ["Settings","Files","Terminal"] : JSON.parse(String(v)) } catch(e) { return ["Settings","Files","Terminal"] }
     }
     readonly property var favoriteApps: {
-        const v = BxSettings.values["launcher.favorites"]
-        return v === undefined ? [] : JSON.parse(String(v))
+        try { const v = BxSettings.values["launcher.favorites"]; return v === undefined ? [] : JSON.parse(String(v)) } catch(e) { return [] }
     }
     readonly property var recentApps: {
-        const v = BxSettings.values["launcher.recent"]
-        return v === undefined ? [] : JSON.parse(String(v))
+        try { const v = BxSettings.values["launcher.recent"]; return v === undefined ? [] : JSON.parse(String(v)) } catch(e) { return [] }
     }
     property string launcherTab: "all"
 
@@ -940,7 +937,7 @@ Window {
             // Anchor bits: top=1, bottom=2, left=4, right=8
             // bottom|left|right = 6 → full-width bar at bottom edge
             BxLayerShell.attachLayerSurface(
-                shellRoot, "bottom", 6,
+                shellRoot, "bottom", 14,
                 shellRoot.panelHeight, "bytwx-panel")
             console.log("LayerShell: panel attached as layer surface")
         } else {

@@ -39,7 +39,6 @@ Popover {
 
             Button {
                 width: (parent.width - Theme.space2) / 2
-                visible: !BxQuick.bluetoothAvailable
                 text: BxQuick.doNotDisturb ? qsTr("DND on") : qsTr("Do not disturb")
                 kind: BxQuick.doNotDisturb ? "filled" : "outlined"
                 onClicked: BxQuick.doNotDisturb = !BxQuick.doNotDisturb
