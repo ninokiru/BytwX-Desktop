@@ -35,10 +35,13 @@ qt_add_executable(bytwx-shell
 )
 
 # wlr-foreign-toplevel-management client code (M4-Labwc milestone).
+# Absolute source paths: the scanner macro keeps FILES literal in build
+# commands (cwd = CMAKE_BINARY_DIR) — relative paths break out-of-tree
+# configure (verified in compositor prototype CI).
 qt_generate_wayland_protocol_client_sources(bytwx-shell
     FILES
-        src/wayland/wlr-foreign-toplevel-management-unstable-v1.xml
-        src/wayland/wlr-layer-shell-unstable-v1.xml
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/wayland/wlr-foreign-toplevel-management-unstable-v1.xml
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/wayland/wlr-layer-shell-unstable-v1.xml
 )
 
 qt_add_qml_module(bytwx-shell
