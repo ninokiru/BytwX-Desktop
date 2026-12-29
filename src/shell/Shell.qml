@@ -450,12 +450,7 @@ Window {
                 rightPadding: Theme.space4
                 color: Theme.textPrimary
 
-                text: {
-                    const now = new Date()
-                    const hh = String(now.getHours()).padStart(2, "0")
-                    const mm = String(now.getMinutes()).padStart(2, "0")
-                    return hh + ":" + mm
-                }
+                text: Qt.formatDateTime(new Date(), "HH:mm")
 
                 Q.MouseArea {
                     anchors.fill: parent
