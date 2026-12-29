@@ -46,6 +46,11 @@ qt_add_qml_module(bytwx-shell
     VERSION 1.0
     QML_FILES
         src/shell/Shell.qml
+        src/shell/QuickSettingsPanel.qml
+        src/shell/NotificationPanel.qml
+        src/shell/OverviewPanel.qml
+        src/shell/HomeCenter.qml
+        src/shell/SmartCapsule.qml
     RESOURCES
         assets/wallpaper.png
         assets/logo.png
