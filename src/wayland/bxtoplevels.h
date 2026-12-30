@@ -18,6 +18,7 @@
 #include <QVector>
 #include <QtWaylandClient/QWaylandClientExtension>
 #include <wayland-client-core.h>
+#include "qwayland-wlr-foreign-toplevel-management-unstable-v1.h"
 
 struct zwlr_foreign_toplevel_handle_v1;
 
@@ -140,20 +141,17 @@ private:
 
 // Wayland extension — binds zwlr_foreign_toplevel_manager_v1 when the
 // compositor advertises it. `available` mirrors the extension state.
-class ToplevelManager : public QWaylandClientExtensionTemplate<ToplevelManager> {
+class ToplevelManager
+    : public QWaylandClientExtensionTemplate<ToplevelManager>,
+      public QtWayland::wlr_foreign_toplevel_management_unstable_v1 {
     Q_OBJECT
     Q_PROPERTY(bool available READ available NOTIFY availableChanged)
     Q_PROPERTY(ToplevelsModel* model READ model CONSTANT)
 
 public:
-    // Required by QWaylandClientExtensionTemplate<T>::extensionInterface()
-    // (Qt 6.10 apt toolchain instantiates it from any including TU — the
-    // symbol is linked from the generated protocol sources).
-    static const struct wl_interface* interface() {
-        extern const struct wl_interface
-            wlr_foreign_toplevel_management_unstable_v1_interface;
-        return &wlr_foreign_toplevel_management_unstable_v1_interface;
-    }
+    // interface()/init() come from the QtWayland generated base — required by
+    // QWaylandClientExtensionTemplate<T> (apt Qt 6.10 instantiates them from
+    // any including TU, so the generated header must be in this header).
 
     explicit ToplevelManager(QObject* parent = nullptr);
 

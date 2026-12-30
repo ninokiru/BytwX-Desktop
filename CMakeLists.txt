@@ -71,7 +71,7 @@ target_link_libraries(bytwx-shell PRIVATE
     bytwx-fonts
 )
 
-target_include_directories(bytwx-shell PRIVATE src/shell src/wayland)
+target_include_directories(bytwx-shell PRIVATE src/shell src/wayland ${CMAKE_CURRENT_BINARY_DIR})
 
 # ---------------------------------------------------------------------------
 # Unit tests (M7.1): toplevel state logic — runnable without a compositor.

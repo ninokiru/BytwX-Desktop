@@ -12,6 +12,7 @@
 #include <QQuickWindow>
 #include <QWaylandClientExtensionTemplate>
 #include <wayland-client-core.h>
+#include "qwayland-wlr-layer-shell-unstable-v1.h"
 #include <QObject>
 #include <QString>
 
@@ -20,12 +21,10 @@ struct zwlr_layer_shell_v1;
 
 namespace BytwX {
 
-class LayerShell : public QWaylandClientExtensionTemplate<LayerShell> {
+class LayerShell
+    : public QWaylandClientExtensionTemplate<LayerShell>,
+      public QtWayland::wlr_layer_shell_v1 {
 public:
-    static const struct wl_interface* interface() {
-        extern const struct wl_interface wlr_layer_shell_unstable_v1_interface;
-        return &wlr_layer_shell_unstable_v1_interface;
-    }
 
     Q_OBJECT
     Q_PROPERTY(bool available READ available NOTIFY availableChanged)
