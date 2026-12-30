@@ -60,7 +60,7 @@
       <arg name="surface" type="object" interface="wl_surface"/>
       <arg name="output" type="object" interface="wl_output" allow-null="true"/>
       <arg name="layer" type="uint" enum="layer" summary="layer to place this surface on"/>
-      <arg name="namespace_" type="string" summary="namespace for the layer surface (renamed from "namespace": C++ keyword, scanner does not rename)"/>
+      <arg name="namespace_" type="string" summary="namespace for the layer surface (renamed from the C++-keyword identifier)"/>
     </request>
 
     <request name="destroy" type="destructor">
