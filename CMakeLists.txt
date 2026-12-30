@@ -65,7 +65,6 @@ target_link_libraries(bytwx-shell PRIVATE
     Qt6::DBus
     Qt6::QuickEffects
     Qt6::WaylandClient
-    Qt6::GuiPrivate
     bytwx-coreplugin
     bytwx-primitivesplugin
     bytwx-controlsplugin
@@ -73,6 +72,15 @@ target_link_libraries(bytwx-shell PRIVATE
 )
 
 target_include_directories(bytwx-shell PRIVATE src/shell src/wayland ${CMAKE_CURRENT_BINARY_DIR})
+
+# Layer-shell private-API attach (QPlatformNativeInterface). Requires Qt6::GuiPrivate,
+# which Debian/Ubuntu apt Qt does not provide — default OFF; the shell then runs
+# as regular xdg_toplevel clients (documented degraded state).
+option(BYTWX_ENABLE_LAYERSHELL "Build layer-shell private-API attach" OFF)
+if(BYTWX_ENABLE_LAYERSHELL)
+    target_compile_definitions(bytwx-shell PRIVATE BYTWX_HAVE_QTGUI_PRIVATE=1)
+    target_link_libraries(bytwx-shell PRIVATE Qt6::GuiPrivate)
+endif()
 
 # ---------------------------------------------------------------------------
 # Unit tests (M7.1): toplevel state logic — runnable without a compositor.

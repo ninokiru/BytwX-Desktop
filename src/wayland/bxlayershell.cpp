@@ -3,8 +3,19 @@
 #include "qwayland-wlr-layer-shell-unstable-v1.h"
 
 #include <QtGui/QGuiApplication>
-#include <QtGui/qpa/qplatformnativeinterface.h> // private header — requires Qt6::GuiPrivate
 #include <QDebug>
+
+// QPlatformNativeInterface is a PRIVATE Qt header. Debian/Ubuntu apt Qt does
+// not ship a Qt6::GuiPrivate CMake target, so building it is opt-in via
+// BYTWX_ENABLE_LAYERSHELL. Without it the shell runs as regular xdg_toplevel
+// clients (documented degraded state — same contract as compositor-protocol
+// unavailability; no stub behavior beyond a logged no-op).
+#ifdef BYTWX_HAVE_QTGUI_PRIVATE
+#include <QtGui/qpa/qplatformnativeinterface.h>
+#define BYTWX_HAS_PRIVATE_NATIVE 1
+#else
+#define BYTWX_HAS_PRIVATE_NATIVE 0
+#endif
 
 namespace BytwX {
 
@@ -62,9 +73,9 @@ void LayerShell::attachLayerSurface(QQuickWindow* window,
         return;
     }
 
-    // Get the wl_surface backing this QQuickWindow. QPlatformNativeInterface
-    // is a private Qt header — the target links Qt6::GuiPrivate (no public
-    // wl_surface accessor exists for a plain QQuickWindow in Qt 6).
+#if BYTWX_HAS_PRIVATE_NATIVE
+    // Get the wl_surface backing this QQuickWindow (no public accessor exists
+    // for a plain QQuickWindow in Qt 6 — private platform API is the only way).
     auto* native = QGuiApplication::platformNativeInterface();
     auto* wlSurface = static_cast<struct ::wl_surface*>(
         native->nativeResourceForWindow("surface", window));
@@ -72,6 +83,12 @@ void LayerShell::attachLayerSurface(QQuickWindow* window,
         qWarning() << "LayerShell: cannot get wl_surface for window";
         return;
     }
+#else
+    // Private API disabled at build time — honest no-op, window stays a
+    // regular toplevel. QML available=false already reflects this.
+    qWarning() << "LayerShell: built without private Qt API — window stays a regular toplevel";
+    return;
+#endif
 
     // Map layer name → protocol enum.
     uint32_t layerEnum = 2; // top (default)
