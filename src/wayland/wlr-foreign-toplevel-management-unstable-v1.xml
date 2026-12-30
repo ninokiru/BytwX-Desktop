@@ -3,76 +3,67 @@
   <copyright>
     Copyright © 2018 Ilia Bozhinov
 
-    Permission is hereby granted, free of charge, to any person obtaining a
-    copy of this software and associated documentation files (the "Software"),
-    to deal in the Software without restriction, including without limitation
-    the rights to use, copy, modify, merge, publish, distribute, sublicense,
-    and/or sell copies of the Software, and to permit persons to whom the
-    Software is furnished to do so, subject to the following conditions:
+    Permission to use, copy, modify, distribute, and sell this
+    software and its documentation for any purpose is hereby granted
+    without fee, provided that the above copyright notice appear in
+    all copies and that both that copyright notice and this permission
+    notice appear in supporting documentation, and that the name of
+    the copyright holders not be used in advertising or publicity
+    pertaining to distribution of the software without specific,
+    written prior permission.  The copyright holders make no
+    representations about the suitability of this software for any
+    purpose.  It is provided "as is" without express or implied
+    warranty.
 
-    The above copyright notice and this permission notice (including the next
-    paragraph) shall be included in all copies or substantial portions of the
-    Software.
-
-    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
-    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-    DEALINGS IN THE SOFTWARE.
+    THE COPYRIGHT HOLDERS DISCLAIM ALL WARRANTIES WITH REGARD TO THIS
+    SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+    FITNESS, IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+    WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
+    AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+    ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+    THIS SOFTWARE.
   </copyright>
 
-  <description summary="allow clients to control toplevel windows">
-    The purpose of this protocol is to allow clients to provide window
-    decorations for toplevels and to provide a taskbar/launcher UI.
-
-    Warning! The protocol described in this file is experimental and
-    backward incompatible changes may be made. Backward compatible changes
-    may be added together with the corresponding interface version bump.
-    Backward incompatible changes are done by bumping the version number in
-    the protocol and interface names and resetting the interface version.
-    Once the protocol is to be declared stable, the 'z' prefix and the
-    'stable' suffix are removed from the names and the interface version
-    number is reset.
-  </description>
-
   <interface name="zwlr_foreign_toplevel_manager_v1" version="3">
-    <description summary="list and control toplevels">
-      This interface allows a client to get a list of toplevels, to get and
-      set the active toplevel, to minimize and maximize toplevels and to
-      inform the compositor that a toplevel should be closed.
+    <description summary="list and control opened apps">
+      The purpose of this protocol is to enable the creation of taskbars
+      and docks by providing them with a list of opened applications and
+      letting them request certain actions on them, like maximizing, etc.
+
+      After a client binds the zwlr_foreign_toplevel_manager_v1, each opened
+      toplevel window will be sent via the toplevel event
     </description>
 
     <event name="toplevel">
       <description summary="a toplevel has been created">
-        This event is emitted whenever a new toplevel window is created. It is
-        emitted for all toplevels, regardless of the app that has created
+        This event is emitted whenever a new toplevel window is created. It
+        is emitted for all toplevels, regardless of the app that has created
         them.
 
-        All initial properties of the toplevel (title, app_id, states, etc.)
-        will be sent immediately after this event via the corresponding
-        events on the zwlr_foreign_toplevel_handle_v1. The client should
-        process all events for a toplevel before issuing any requests on it.
+        All initial details of the toplevel(title, app_id, states, etc.) will
+        be sent immediately after this event via the corresponding events in
+        zwlr_foreign_toplevel_handle_v1.
       </description>
       <arg name="toplevel" type="new_id" interface="zwlr_foreign_toplevel_handle_v1"/>
     </event>
 
     <request name="stop">
       <description summary="stop sending events">
-        Indicates the client no longer wishes to receive events for new
-        toplevels. However, the compositor may emit further toplevel_created
-        events, until the finished event is emitted.
+        Indicates the client no longer wishes to receive events for new toplevels.
+        However the compositor may emit further toplevel_created events, until
+        the finished event is emitted.
 
         The client must not send any more requests after this one.
       </description>
     </request>
 
-    <event name="finished">
+    <event name="finished" type="destructor">
       <description summary="the compositor has finished with the toplevel manager">
-        This event indicates that the compositor is done sending events to this
-        client. The client must not send further requests after this event, and
-        should destroy the manager object.
+        This event indicates that the compositor is done sending events to the
+        zwlr_foreign_toplevel_manager_v1. The server will destroy the object
+        immediately after sending this request, so it will become invalid and
+        the client should free any resources associated with it.
       </description>
     </event>
   </interface>
@@ -82,24 +73,20 @@
       A zwlr_foreign_toplevel_handle_v1 object represents an opened toplevel
       window. Each app may have multiple opened toplevels.
 
-      Each toplevel initially has no title and no app-id — these must be
-      received via the title and app_id events before they can be used.
+      Each toplevel has a list of outputs it is visible on, conveyed to the
+      client with the output_enter and output_leave events.
     </description>
 
     <event name="title">
       <description summary="title change">
-        The title of the toplevel has changed.
-
-        The configured state must not be applied immediately. See done.
+        This event is emitted whenever the title of the toplevel changes.
       </description>
       <arg name="title" type="string"/>
     </event>
 
     <event name="app_id">
       <description summary="app-id change">
-        The app-id of the toplevel has changed.
-
-        The configured state must not be applied immediately. See done.
+        This event is emitted whenever the app-id of the toplevel changes.
       </description>
       <arg name="app_id" type="string"/>
     </event>
@@ -115,105 +102,106 @@
     <event name="output_leave">
       <description summary="toplevel left an output">
         This event is emitted whenever the toplevel stops being visible on
-        the given output. A toplevel may be visible on multiple outputs.
+        the given output. It is guaranteed that an entered-output event
+        with the same output has been emitted before this event.
       </description>
       <arg name="output" type="object" interface="wl_output"/>
     </event>
 
-    <enum name="state">
-      <entry name="maximized" value="0" summary="the toplevel is maximized"/>
-      <entry name="minimized" value="1" summary="the toplevel is minimized"/>
-      <entry name="activated" value="2" summary="the toplevel is active"/>
-      <entry name="fullscreen" value="3" summary="the toplevel is fullscreen"/>
-    </enum>
-
-    <event name="state">
-      <description summary="the toplevel state changed">
-        This event is emitted immediately after the creation of the toplevel
-        and whenever its state changes. The state is a list of enum values.
-      </description>
-      <arg name="state" type="array"/>
-    </event>
-
-    <event name="done">
-      <description summary="all information about the toplevel has been sent">
-        This event is emitted after all changes in the toplevel state have been
-        sent.
-
-        This allows changes to the zwlr_foreign_toplevel_handle_v1 properties
-        to be seen as atomic, even if they happen in multiple events. In
-        particular, a client should consider the title/app-id/state events
-        received before this event to be part of the same atomic update.
-      </description>
-    </event>
-
-    <request name="set_title">
-      <description summary="requests that the toplevel be activated">
-        Requests that the toplevel be activated (focused). An activated
-        toplevel becomes the most-recently-used one.
-
-        Setting the title of a toplevel is not guaranteed to work — the
-        compositor may ignore it. This request is deprecated; toplevels set
-        their own title.
-      </description>
-      <arg name="title" type="string"/>
-    </request>
-
-    <request name="set_app_id">
-      <description summary="requests that the toplevel be activated">
-        Requests that the toplevel be activated (focused). An activated
-        toplevel becomes the most-recently-used one.
-
-        Setting the app-id of a toplevel is not guaranteed to work — the
-        compositor may ignore it. This request is deprecated; toplevels set
-        their own app-id.
-      </description>
-      <arg name="app_id" type="string"/>
-    </request>
-
     <request name="set_maximized">
       <description summary="requests that the toplevel be maximized">
-        Requests that the toplevel be maximized.
+        Requests that the toplevel be maximized. If the maximized state actually
+        changes, this will be indicated by the state event.
       </description>
     </request>
 
     <request name="unset_maximized">
       <description summary="requests that the toplevel be unmaximized">
-        Requests that the toplevel be unmaximized.
+        Requests that the toplevel be unmaximized. If the maximized state actually
+        changes, this will be indicated by the state event.
       </description>
     </request>
 
     <request name="set_minimized">
       <description summary="requests that the toplevel be minimized">
-        Requests that the toplevel be minimized.
+        Requests that the toplevel be minimized. If the minimized state actually
+        changes, this will be indicated by the state event.
       </description>
     </request>
 
     <request name="unset_minimized">
       <description summary="requests that the toplevel be unminimized">
-        Requests that the toplevel be unminimized.
+        Requests that the toplevel be unminimized. If the minimized state actually
+        changes, this will be indicated by the state event.
       </description>
     </request>
 
     <request name="activate">
-      <description summary="requests that the toplevel be activated">
-        Requests that the toplevel be activated (focused). An activated
-        toplevel becomes the most-recently-used one.
+      <description summary="activate the toplevel">
+        Request that this toplevel be activated on the given seat.
+        There is no guarantee the toplevel will be actually activated.
       </description>
+      <arg name="seat" type="object" interface="wl_seat"/>
     </request>
 
+    <enum name="state">
+      <description summary="types of states on the toplevel">
+        The different states that a toplevel can have. These have the same meaning
+        as the states with the same names defined in xdg-toplevel
+      </description>
+
+      <entry name="maximized"  value="0" summary="the toplevel is maximized"/>
+      <entry name="minimized"  value="1" summary="the toplevel is minimized"/>
+      <entry name="activated"  value="2" summary="the toplevel is active"/>
+      <entry name="fullscreen" value="3" summary="the toplevel is fullscreen" since="2"/>
+    </enum>
+
+    <event name="state">
+      <description summary="the toplevel state changed">
+        This event is emitted immediately after the zwlr_foreign_toplevel_handle_v1
+        is created and each time the toplevel state changes, either because of a
+        compositor action or because of a request in this protocol.
+      </description>
+
+      <arg name="state" type="array"/>
+    </event>
+
+    <event name="done">
+      <description summary="all information about the toplevel has been sent">
+        This event is sent after all changes in the toplevel state have been
+        sent.
+
+        This allows changes to the zwlr_foreign_toplevel_handle_v1 properties
+        to be seen as atomic, even if they happen via multiple events.
+      </description>
+    </event>
+
     <request name="close">
-      <description summary="requests that the toplevel be closed">
-        Sends a close request to the toplevel.
+      <description summary="request that the toplevel be closed">
+        Send a request to the toplevel to close itself. The compositor would
+        typically use a shell-specific method to carry out this request, for
+        example by sending the xdg_toplevel.close event. However, this gives
+        no guarantees the toplevel will actually be destroyed. If and when
+        this happens, the zwlr_foreign_toplevel_handle_v1.closed event will
+        be emitted.
       </description>
     </request>
 
     <request name="set_rectangle">
       <description summary="the rectangle which represents the toplevel">
-        The rectangle which represents the toplevel, used for example to
-        position a window menu. This sets the rectangle relative to the
-        given surface.
+        The rectangle of the surface specified in this request corresponds to
+        the place where the app using this protocol represents the given toplevel.
+        It can be used by the compositor as a hint for some operations, e.g
+        minimizing. The client is however not required to set this, in which
+        case the compositor is free to decide some default value.
+
+        If the client specifies more than one rectangle, only the last one is
+        considered.
+
+        The dimensions are given in surface-local coordinates.
+        Setting width=height=0 removes the already-set rectangle.
       </description>
+
       <arg name="surface" type="object" interface="wl_surface"/>
       <arg name="x" type="int"/>
       <arg name="y" type="int"/>
@@ -221,53 +209,62 @@
       <arg name="height" type="int"/>
     </request>
 
-    <enum name="fullscreen_mode" since="2">
-      <entry name="none" value="0" summary="no fullscreen support"/>
-      <entry name="current_output" value="1" summary="fullscreen on current output"/>
-      <entry name="all_outputs" value="2" summary="fullscreen on all outputs"/>
+    <enum name="error">
+      <entry name="invalid_rectangle" value="0"
+        summary="the provided rectangle is invalid"/>
     </enum>
 
-    <event name="fullscreen_mode" since="2">
-      <description summary="fullscreen capability changed">
-        This event is emitted whenever the fullscreen capability of the
-        toplevel changes.
+    <event name="closed">
+      <description summary="this toplevel has been destroyed">
+        This event means the toplevel has been destroyed. It is guaranteed there
+        won't be any more events for this zwlr_foreign_toplevel_handle_v1. The
+        toplevel itself becomes inert so any requests will be ignored except the
+        destroy request.
       </description>
-      <arg name="mode" type="uint" enum="fullscreen_mode"/>
     </event>
 
-    <request name="set_fullscreen">
-      <description summary="requests that the toplevel be fullscreened">
-        Requests that the toplevel be fullscreened on the given output. If
-        the output is null, the compositor should fullscreen the toplevel on
-        the output it is currently on.
+    <request name="destroy" type="destructor">
+      <description summary="destroy the zwlr_foreign_toplevel_handle_v1 object">
+        Destroys the zwlr_foreign_toplevel_handle_v1 object.
+
+        This request should be called either when the client does not want to
+        use the toplevel anymore or after the closed event to finalize the
+        destruction of the object.
+      </description>
+    </request>
+
+    <!-- Version 2 additions -->
+
+    <request name="set_fullscreen" since="2">
+      <description summary="request that the toplevel be fullscreened">
+        Requests that the toplevel be fullscreened on the given output. If the
+        fullscreen state and/or the outputs the toplevel is visible on actually
+        change, this will be indicated by the state and output_enter/leave
+        events.
+
+        The output parameter is only a hint to the compositor. Also, if output
+        is NULL, the compositor should decide which output the toplevel will be
+        fullscreened on, if at all.
       </description>
       <arg name="output" type="object" interface="wl_output" allow-null="true"/>
     </request>
 
-    <request name="unset_fullscreen">
-      <description summary="requests that the toplevel be unfullscreened">
-        Requests that the toplevel be unfullscreened.
+    <request name="unset_fullscreen" since="2">
+      <description summary="request that the toplevel be unfullscreened">
+        Requests that the toplevel be unfullscreened. If the fullscreen state
+        actually changes, this will be indicated by the state event.
       </description>
     </request>
 
-    <request name="destroy" type="destructor" since="3">
-      <description summary="destroy the zwlr_foreign_toplevel_handle_v1 object">
-        Destroys the zwlr_foreign_toplevel_handle_v1 object.
+    <!-- Version 3 additions -->
 
-        This request should be called either when the client will no longer
-        use the handle, or after the closed event to finalize destruction of
-        the handle. If the handle is not destroyed, the compositor will not
-        emit the closed event until the client disconnects.
+    <event name="parent" since="3">
+      <description summary="parent change">
+        This event is emitted whenever the parent of the toplevel changes.
+
+        No event is emitted when the parent handle is destroyed by the client.
       </description>
-    </request>
-
-    <event name="closed" since="3">
-      <description summary="the toplevel has been closed">
-        The toplevel has been closed, either by the client or the compositor.
-
-        The handle should be considered inactive and no further events will
-        be emitted for it. The client should destroy the handle.
-      </description>
+      <arg name="parent" type="object" interface="zwlr_foreign_toplevel_handle_v1" allow-null="true"/>
     </event>
   </interface>
 </protocol>
