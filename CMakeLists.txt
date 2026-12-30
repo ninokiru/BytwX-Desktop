@@ -51,6 +51,10 @@ qt_generate_wayland_protocol_client_sources(bytwx-shell
     FILES
         ${CMAKE_CURRENT_SOURCE_DIR}/src/wayland/wlr-foreign-toplevel-management-unstable-v1.xml
         ${CMAKE_CURRENT_SOURCE_DIR}/src/wayland/wlr-layer-shell-unstable-v1.xml
+        # xdg-shell: the layer-shell type table references xdg_popup/xdg_surface
+        # interfaces — without compiling xdg-shell's protocol code they are
+        # undefined at link (verified in CI).
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/wayland/xdg-shell.xml
 )
 
 qt_add_qml_module(bytwx-shell
