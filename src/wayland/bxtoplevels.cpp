@@ -54,18 +54,15 @@ void ToplevelHandle::activate() {
         qWarning() << "Toplevels: activate unavailable — no wl_seat bound";
         return;
     }
-    // Real activation request. Serial: no input-derived serial yet (see
-    // SeatProvider note); wlroots/labwc accept 0 for toplevel activation.
-    zwlr_foreign_toplevel_handle_v1_activate(object(), m_model->seat(), 0);
+    // Real activation request. wlroots' protocol XML (v3 — the version labwc
+    // implements) defines activate(seat) only: no serial argument.
+    zwlr_foreign_toplevel_handle_v1_activate(object(), m_model->seat());
 }
 
 void ToplevelHandle::close() {
     if (!isInitialized() || m_closed) return;
-    if (!m_model->seatAvailable()) {
-        qWarning() << "Toplevels: close unavailable — no wl_seat bound";
-        return;
-    }
-    zwlr_foreign_toplevel_handle_v1_close(object(), m_model->seat(), 0);
+    // close carries no arguments — seat-independent, always wireable.
+    zwlr_foreign_toplevel_handle_v1_close(object());
 }
 
 void ToplevelHandle::minimize() {
