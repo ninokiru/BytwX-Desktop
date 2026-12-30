@@ -83,7 +83,7 @@ void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_app_id(const QString& app_i
     m_model->itemAppId(this, app_id);
 }
 
-void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_state(const QList<uint32_t>& state) {
+void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_state(const QList<uint>& state) {
     m_flags = ToplevelState::parseStateArray(QVector<quint32>(state.begin(), state.end()));
     m_model->itemState(object());
 }

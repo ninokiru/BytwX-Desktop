@@ -64,7 +64,9 @@ public:
     ToplevelHandle(::zwlr_foreign_toplevel_handle_v1* object, ToplevelsModel* model);
     ~ToplevelHandle() override;
 
-    [[nodiscard]] ::zwlr_foreign_toplevel_handle_v1* rawHandle() const { return object(); }
+    [[nodiscard]] ::zwlr_foreign_toplevel_handle_v1* rawHandle() const {
+        return const_cast<::zwlr_foreign_toplevel_handle_v1*>(object());
+    }
     [[nodiscard]] const QString& title() const { return m_title; }
     [[nodiscard]] const QString& appId() const { return m_appId; }
     [[nodiscard]] const ToplevelState::Flags& flags() const { return m_flags; }
@@ -82,7 +84,7 @@ protected:
     // Generated dispatcher overrides (QtWayland wrapper base).
     void zwlr_foreign_toplevel_handle_v1_title(const QString& title) override;
     void zwlr_foreign_toplevel_handle_v1_app_id(const QString& app_id) override;
-    void zwlr_foreign_toplevel_handle_v1_state(const QList<uint32_t>& state) override;
+    void zwlr_foreign_toplevel_handle_v1_state(const QList<uint>& state) override;
     void zwlr_foreign_toplevel_handle_v1_done() override;
     void zwlr_foreign_toplevel_handle_v1_closed() override;
 
