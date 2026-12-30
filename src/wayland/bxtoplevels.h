@@ -84,7 +84,7 @@ protected:
     // Generated dispatcher overrides (QtWayland wrapper base).
     void zwlr_foreign_toplevel_handle_v1_title(const QString& title) override;
     void zwlr_foreign_toplevel_handle_v1_app_id(const QString& app_id) override;
-    void zwlr_foreign_toplevel_handle_v1_state(const QList<uint>& state) override;
+    void zwlr_foreign_toplevel_handle_v1_state(wl_array* state) override;
     void zwlr_foreign_toplevel_handle_v1_done() override;
     void zwlr_foreign_toplevel_handle_v1_closed() override;
 

@@ -83,8 +83,18 @@ void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_app_id(const QString& app_i
     m_model->itemAppId(this, app_id);
 }
 
-void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_state(const QList<uint>& state) {
-    m_flags = ToplevelState::parseStateArray(QVector<quint32>(state.begin(), state.end()));
+// apt Qt 6.10 scanner passes raw wl_array (only strings/ints are decoded).
+void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_state(wl_array* state) {
+    QVector<quint32> raw;
+    if (state) {
+        const size_t n = state->size / sizeof(quint32);
+        raw.reserve(static_cast<int>(n));
+        const auto* p = static_cast<const quint32*>(state->data);
+        for (size_t i = 0; i < n; ++i) {
+            raw.append(p[i]);
+        }
+    }
+    m_flags = ToplevelState::parseStateArray(raw);
     m_model->itemState(object());
 }
 
