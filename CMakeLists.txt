@@ -39,7 +39,12 @@ qt_add_executable(bytwx-shell
 # Absolute source paths: the scanner macro keeps FILES literal in build
 # commands (cwd = CMAKE_BINARY_DIR) — relative paths break out-of-tree
 # configure (verified in compositor prototype CI).
+# PRIVATE_CODE: the default public-code generator is deprecated (QTP0006);
+# its interface symbols came up undefined at link on CI (missing
+# wayland-*-protocol.c for foreign-toplevel — verified). private-code is
+# the recommended generator for non-Qt-module targets.
 qt_generate_wayland_protocol_client_sources(bytwx-shell
+    PRIVATE_CODE
     FILES
         ${CMAKE_CURRENT_SOURCE_DIR}/src/wayland/wlr-foreign-toplevel-management-unstable-v1.xml
         ${CMAKE_CURRENT_SOURCE_DIR}/src/wayland/wlr-layer-shell-unstable-v1.xml
