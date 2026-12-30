@@ -17,6 +17,7 @@
 #include <QString>
 #include <QVector>
 #include <QtWaylandClient/QWaylandClientExtension>
+#include <wayland-client-core.h>
 
 struct zwlr_foreign_toplevel_handle_v1;
 

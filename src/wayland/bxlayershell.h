@@ -11,6 +11,7 @@
 
 #include <QQuickWindow>
 #include <QWaylandClientExtensionTemplate>
+#include <wayland-client-core.h>
 #include <QObject>
 #include <QString>
 
