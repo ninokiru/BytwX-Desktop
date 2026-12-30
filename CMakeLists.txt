@@ -65,6 +65,7 @@ target_link_libraries(bytwx-shell PRIVATE
     Qt6::DBus
     Qt6::QuickEffects
     Qt6::WaylandClient
+    Qt6::GuiPrivate
     bytwx-coreplugin
     bytwx-primitivesplugin
     bytwx-controlsplugin
