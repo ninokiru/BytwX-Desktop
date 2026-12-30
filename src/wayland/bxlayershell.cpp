@@ -2,9 +2,8 @@
 
 #include "qwayland-wlr-layer-shell-unstable-v1.h"
 
-#include <QtGui/qpa/qplatformnativeinterface.h>
 #include <QtGui/QGuiApplication>
-#include <QWaylandDisplay>
+#include <QtGui/QNativeInterface>
 #include <QDebug>
 
 namespace BytwX {
@@ -63,10 +62,10 @@ void LayerShell::attachLayerSurface(QQuickWindow* window,
         return;
     }
 
-    // Get the wl_surface backing this QQuickWindow.
-    auto* native = QGuiApplication::platformNativeInterface();
-    auto* wlSurface = static_cast<struct ::wl_surface*>(
-        native->nativeResourceForWindow("surface", window));
+    // Get the wl_surface backing this QQuickWindow — public Qt 6 API
+    // (QPlatformNativeInterface is a private header: absent without GuiPrivate).
+    auto* waylandSurface = window->nativeInterface<QNativeInterface::QWaylandSurface>();
+    auto* wlSurface = waylandSurface ? waylandSurface->surface() : nullptr;
     if (!wlSurface) {
         qWarning() << "LayerShell: cannot get wl_surface for window";
         return;
