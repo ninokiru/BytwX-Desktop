@@ -143,7 +143,7 @@ private:
 // compositor advertises it. `available` mirrors the extension state.
 class ToplevelManager
     : public QWaylandClientExtensionTemplate<ToplevelManager>,
-      public QtWayland::wlr_foreign_toplevel_management_unstable_v1 {
+      public QtWayland::zwlr_foreign_toplevel_manager_v1 {
     Q_OBJECT
     Q_PROPERTY(bool available READ available NOTIFY availableChanged)
     Q_PROPERTY(ToplevelsModel* model READ model CONSTANT)

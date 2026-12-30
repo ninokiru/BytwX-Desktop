@@ -23,7 +23,7 @@ namespace BytwX {
 
 class LayerShell
     : public QWaylandClientExtensionTemplate<LayerShell>,
-      public QtWayland::wlr_layer_shell_v1 {
+      public QtWayland::zwlr_layer_shell_v1 {
 public:
 
     Q_OBJECT
