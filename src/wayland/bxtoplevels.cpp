@@ -100,7 +100,7 @@ void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_state(wl_array* state) {
 
 void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_done() {
     m_valid = true;
-    m_model->itemDone(this);
+    m_model->itemDone(rawHandle());
 }
 
 void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_closed() {
