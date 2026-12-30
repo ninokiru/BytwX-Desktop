@@ -1,6 +1,7 @@
 #include "bxshellservice.h"
 
 #include <QDBusConnection>
+#include <QDBusConnectionInterface>
 
 namespace BytwX {
 
