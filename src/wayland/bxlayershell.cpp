@@ -68,12 +68,17 @@ void LayerShell::attachLayerSurface(QQuickWindow* window,
                                     int anchor,
                                     int exclusiveZone,
                                     const QString& ns) {
+#if !BYTWX_HAS_PRIVATE_NATIVE
+    // Private API disabled at build time — honest no-op, window stays a
+    // regular toplevel. QML available=false already reflects this.
+    qWarning() << "LayerShell: built without private Qt API — window stays a regular toplevel";
+    return;
+#endif
     if (!isActive() || !window) {
         qWarning() << "LayerShell: not available or null window — surface not attached";
         return;
     }
 
-#if BYTWX_HAS_PRIVATE_NATIVE
     // Get the wl_surface backing this QQuickWindow (no public accessor exists
     // for a plain QQuickWindow in Qt 6 — private platform API is the only way).
     auto* native = QGuiApplication::platformNativeInterface();
@@ -83,12 +88,6 @@ void LayerShell::attachLayerSurface(QQuickWindow* window,
         qWarning() << "LayerShell: cannot get wl_surface for window";
         return;
     }
-#else
-    // Private API disabled at build time — honest no-op, window stays a
-    // regular toplevel. QML available=false already reflects this.
-    qWarning() << "LayerShell: built without private Qt API — window stays a regular toplevel";
-    return;
-#endif
 
     // Map layer name → protocol enum.
     uint32_t layerEnum = 2; // top (default)
