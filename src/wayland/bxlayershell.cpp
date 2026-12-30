@@ -73,7 +73,7 @@ void LayerShell::attachLayerSurface(QQuickWindow* window,
     // regular toplevel. QML available=false already reflects this.
     qWarning() << "LayerShell: built without private Qt API — window stays a regular toplevel";
     return;
-#endif
+#else
     if (!isActive() || !window) {
         qWarning() << "LayerShell: not available or null window — surface not attached";
         return;
@@ -127,6 +127,7 @@ void LayerShell::attachLayerSurface(QQuickWindow* window,
 
     qDebug() << "LayerShell: attached" << ns << "layer=" << layer
              << "anchor=" << anchor << "exclusive=" << exclusiveZone;
+#endif
 }
 
 void LayerShell::setKeyboardInteractivity(QQuickWindow* window, const QString& mode) {
