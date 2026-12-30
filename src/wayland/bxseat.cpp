@@ -2,7 +2,9 @@
 
 #include <QGuiApplication>
 #include <QDebug>
-#include <QtGui/QNativeInterface>
+// Public header declaring QNativeInterface::QWaylandApplication (QtGui).
+// <QtGui/QNativeInterface> does not exist (verified in CI — apt Qt 6.10).
+#include <QtGui/qguiapplication_platform.h>
 
 #include <wayland-client.h>
 
@@ -21,7 +23,14 @@ SeatProvider::SeatProvider(QObject* parent) : QObject(parent) {}
 
 SeatProvider::~SeatProvider() {
     if (m_seat) {
-        wl_seat_release(m_seat); // v5+ release; falls back semantically
+        // release is the v5+ destructor request — sending it to a v<5 seat
+        // is a protocol error. Older seats have no destructor request:
+        // destroy the proxy client-side only.
+        if (m_seatVersion >= 5) {
+            wl_seat_release(m_seat);
+        } else {
+            wl_seat_destroy(m_seat);
+        }
     }
     if (m_registry) {
         wl_registry_destroy(m_registry);
@@ -65,7 +74,11 @@ void SeatProvider::registryHandleGlobalRemove(void* data, wl_registry* registry,
     Q_UNUSED(registry);
     auto* self = static_cast<SeatProvider*>(data);
     if (self->m_seat && name == self->m_seatName) {
-        wl_seat_release(self->m_seat);
+        if (self->m_seatVersion >= 5) {
+            wl_seat_release(self->m_seat);
+        } else {
+            wl_seat_destroy(self->m_seat);
+        }
         self->m_seat = nullptr;
     }
 }
