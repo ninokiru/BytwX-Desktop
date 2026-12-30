@@ -56,6 +56,7 @@ signals:
     void dndChanged();
 
 private:
+    static QVariant callDaemonProperty(const QString& service, const QString& name);
     static QVariant callDaemon(const QString& service, const QString& method,
                                const QVariantList& args = {});
     static bool hasService(const QString& service);
