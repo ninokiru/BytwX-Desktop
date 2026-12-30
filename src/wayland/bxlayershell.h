@@ -20,6 +20,12 @@ struct zwlr_layer_shell_v1;
 namespace BytwX {
 
 class LayerShell : public QWaylandClientExtensionTemplate<LayerShell> {
+public:
+    static const struct wl_interface* interface() {
+        extern const struct wl_interface wlr_layer_shell_unstable_v1_interface;
+        return &wlr_layer_shell_unstable_v1_interface;
+    }
+
     Q_OBJECT
     Q_PROPERTY(bool available READ available NOTIFY availableChanged)
 

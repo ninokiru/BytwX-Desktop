@@ -145,6 +145,15 @@ class ToplevelManager : public QWaylandClientExtensionTemplate<ToplevelManager> 
     Q_PROPERTY(ToplevelsModel* model READ model CONSTANT)
 
 public:
+    // Required by QWaylandClientExtensionTemplate<T>::extensionInterface()
+    // (Qt 6.10 apt toolchain instantiates it from any including TU — the
+    // symbol is linked from the generated protocol sources).
+    static const struct wl_interface* interface() {
+        extern const struct wl_interface
+            wlr_foreign_toplevel_management_unstable_v1_interface;
+        return &wlr_foreign_toplevel_management_unstable_v1_interface;
+    }
+
     explicit ToplevelManager(QObject* parent = nullptr);
 
     [[nodiscard]] bool available() const { return isActive(); }
