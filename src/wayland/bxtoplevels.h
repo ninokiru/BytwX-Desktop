@@ -56,34 +56,37 @@ class ToplevelsModel;
 
 // One Wayland toplevel: owns the protocol handle, forwards events to the
 // model and performs real requests (activate/close/minimize/restore).
-class ToplevelHandle : public QObject {
+class ToplevelHandle : public QObject,
+                       public QtWayland::zwlr_foreign_toplevel_handle_v1 {
     Q_OBJECT
 
 public:
     ToplevelHandle(::zwlr_foreign_toplevel_handle_v1* object, ToplevelsModel* model);
     ~ToplevelHandle() override;
 
-    [[nodiscard]] ::zwlr_foreign_toplevel_handle_v1* rawHandle() const { return m_handle; }
+    [[nodiscard]] ::zwlr_foreign_toplevel_handle_v1* rawHandle() const { return object(); }
     [[nodiscard]] const QString& title() const { return m_title; }
     [[nodiscard]] const QString& appId() const { return m_appId; }
     [[nodiscard]] const ToplevelState::Flags& flags() const { return m_flags; }
     [[nodiscard]] bool valid() const { return m_valid; }
 
-    // Real protocol requests (no-ops before initialization — fail-closed).
+    // Real protocol requests. activate/close/minimize need a wl_seat (v3
+    // requires seat+serial); wl_seat plumbing lands with live-session
+    // integration — until then these are honest no-ops with a logged reason.
     void activate();
     void close();
     void minimize();
     void restore(); // unminimize
 
-    // Protocol event overrides (called by the generated dispatcher).
-    void zwlr_foreign_toplevel_handle_v1_title(const QString& title);
-    void zwlr_foreign_toplevel_handle_v1_app_id(const QString& app_id);
-    void zwlr_foreign_toplevel_handle_v1_state(const QVariantList& state);
-    void zwlr_foreign_toplevel_handle_v1_done();
-    void zwlr_foreign_toplevel_handle_v1_closed();
+protected:
+    // Generated dispatcher overrides (QtWayland wrapper base).
+    void zwlr_foreign_toplevel_handle_v1_title(const QString& title) override;
+    void zwlr_foreign_toplevel_handle_v1_app_id(const QString& app_id) override;
+    void zwlr_foreign_toplevel_handle_v1_state(const QList<uint32_t>& state) override;
+    void zwlr_foreign_toplevel_handle_v1_done() override;
+    void zwlr_foreign_toplevel_handle_v1_closed() override;
 
 private:
-    ::zwlr_foreign_toplevel_handle_v1* m_handle = nullptr;
     ToplevelsModel* m_model = nullptr;
     QString m_title;
     QString m_appId;
@@ -127,6 +130,11 @@ public:
     // Called by ToplevelManager (Wayland event thread = GUI thread).
     void handleAdded(::zwlr_foreign_toplevel_handle_v1* object);
     void handleClosed(::zwlr_foreign_toplevel_handle_v1* object);
+    // Called by ToplevelHandle on protocol events.
+    void itemTitle(::zwlr_foreign_toplevel_handle_v1* handle, const QString& title);
+    void itemAppId(::zwlr_foreign_toplevel_handle_v1* handle, const QString& appId);
+    void itemState(::zwlr_foreign_toplevel_handle_v1* handle);
+    void itemDone(::zwlr_foreign_toplevel_handle_v1* handle);
 
 signals:
     void countChanged();

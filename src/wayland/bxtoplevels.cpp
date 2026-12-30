@@ -37,38 +37,39 @@ QString ToplevelState::groupKey(const QString& appId, const QString& title) {
 
 ToplevelHandle::ToplevelHandle(::zwlr_foreign_toplevel_handle_v1* object,
                                ToplevelsModel* model)
-    : m_handle(object), m_model(model) {}
+    : QtWayland::zwlr_foreign_toplevel_handle_v1(object), m_model(model) {}
 
 ToplevelHandle::~ToplevelHandle() {
     // destroy is a destructor request (v3) — finalizes the handle server-side.
-    if (m_handle && !m_closed) {
-        zwlr_foreign_toplevel_handle_v1_destroy();
+    if (isInitialized() && !m_closed) {
+        destroy();
     }
 }
 
 void ToplevelHandle::activate() {
-    if (m_handle && !m_closed) {
-        zwlr_foreign_toplevel_handle_v1_activate();
+    // v3 activate requires (wl_seat, serial) — no seat is bound without the
+    // live-session registry plumbing; logging instead of a fake call.
+    if (isInitialized() && !m_closed) {
+        qWarning() << "Toplevels: activate needs wl_seat plumbing (live-session milestone)";
     }
 }
 
 void ToplevelHandle::close() {
-    if (m_handle && !m_closed) {
-        zwlr_foreign_toplevel_handle_v1_close();
+    if (isInitialized() && !m_closed) {
+        qWarning() << "Toplevels: close needs wl_seat plumbing (live-session milestone)";
     }
 }
 
 void ToplevelHandle::minimize() {
-    if (m_handle && !m_closed) {
-        zwlr_foreign_toplevel_handle_v1_set_minimized();
+    // set_minimized carries no seat arg — valid request, wire it directly.
+    if (isInitialized() && !m_closed) {
+        set_minimized();
     }
 }
 
 void ToplevelHandle::restore() {
-    if (m_handle && !m_closed) {
-        zwlr_foreign_toplevel_handle_v1_unset_minimized();
-        // Unminimize implies activation on labwc/wlroots stacking compositors.
-        zwlr_foreign_toplevel_handle_v1_activate();
+    if (isInitialized() && !m_closed) {
+        unset_minimized();
     }
 }
 
@@ -82,9 +83,9 @@ void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_app_id(const QString& app_i
     m_model->itemAppId(this, app_id);
 }
 
-void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_state(const QVariantList& state) {
-    m_flags = ToplevelState::parseStateArray(state);
-    m_model->itemState(this, state);
+void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_state(const QList<uint32_t>& state) {
+    m_flags = ToplevelState::parseStateArray(QVector<quint32>(state.begin(), state.end()));
+    m_model->itemState(object());
 }
 
 void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_done() {
@@ -94,7 +95,7 @@ void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_done() {
 
 void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_closed() {
     m_closed = true;
-    m_model->handleClosed(m_handle);
+    m_model->handleClosed(object());
 }
 
 // ---------------------------------------------------------------- model
@@ -190,9 +191,7 @@ void ToplevelsModel::itemAppId(::zwlr_foreign_toplevel_handle_v1* handle, const 
     emit statsChanged();
 }
 
-void ToplevelsModel::itemState(::zwlr_foreign_toplevel_handle_v1* handle,
-                               const QVariantList& states) {
-    Q_UNUSED(states);
+void ToplevelsModel::itemState(::zwlr_foreign_toplevel_handle_v1* handle) {
     const int row = indexOfHandle(handle);
     if (row < 0) return;
     emit dataChanged(index(row), index(row),
