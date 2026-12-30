@@ -258,7 +258,7 @@ void ToplevelManager::zwlr_foreign_toplevel_manager_v1_toplevel(
 void ToplevelManager::zwlr_foreign_toplevel_manager_v1_finished() {
     // Compositor told us to stop — release the manager global. The model
     // empties through per-handle closed events.
-    zwlr_foreign_toplevel_manager_v1_stop();
+    stop();
 }
 
 } // namespace BytwX
