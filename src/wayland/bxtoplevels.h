@@ -132,6 +132,11 @@ public:
     // Called by ToplevelManager (Wayland event thread = GUI thread).
     void handleAdded(::zwlr_foreign_toplevel_handle_v1* object);
     void handleClosed(::zwlr_foreign_toplevel_handle_v1* object);
+    // wl_seat access (bound by ToplevelManager for activate/close requests).
+    bool seatAvailable() const;
+    struct ::wl_seat* seat() const;
+    void setSeatProvider(class SeatProvider* provider);
+
     // Called by ToplevelHandle on protocol events.
     void itemTitle(::zwlr_foreign_toplevel_handle_v1* handle, const QString& title);
     void itemAppId(::zwlr_foreign_toplevel_handle_v1* handle, const QString& appId);
@@ -145,6 +150,8 @@ signals:
 private:
     friend class ToplevelHandle;
     int indexOfHandle(::zwlr_foreign_toplevel_handle_v1* handle) const;
+
+    class SeatProvider* m_seatProvider = nullptr;
 
     QVector<ToplevelHandle*> m_items;
 };
@@ -183,7 +190,9 @@ protected:
     void zwlr_foreign_toplevel_manager_v1_finished();
 
 private:
+    void ensureSeat();
     ToplevelsModel m_model;
+    class SeatProvider* m_seatProvider = nullptr;
 };
 
 } // namespace BytwX

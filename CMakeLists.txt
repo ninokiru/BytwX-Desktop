@@ -31,6 +31,7 @@ qt_add_executable(bytwx-shell
     src/shell/bxshellservice.cpp
     src/shell/bxclipboard.cpp
     src/wayland/bxtoplevels.cpp
+    src/wayland/bxseat.cpp
     src/wayland/bxlayershell.cpp
 )
 

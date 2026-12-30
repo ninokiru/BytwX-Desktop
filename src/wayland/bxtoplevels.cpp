@@ -1,5 +1,7 @@
 #include "bxtoplevels.h"
 
+#include "bxseat.h"
+
 #include "qwayland-wlr-foreign-toplevel-management-unstable-v1.h"
 
 namespace BytwX {
@@ -47,17 +49,23 @@ ToplevelHandle::~ToplevelHandle() {
 }
 
 void ToplevelHandle::activate() {
-    // v3 activate requires (wl_seat, serial) — no seat is bound without the
-    // live-session registry plumbing; logging instead of a fake call.
-    if (isInitialized() && !m_closed) {
-        qWarning() << "Toplevels: activate needs wl_seat plumbing (live-session milestone)";
+    if (!isInitialized() || m_closed) return;
+    if (!m_model->seatAvailable()) {
+        qWarning() << "Toplevels: activate unavailable — no wl_seat bound";
+        return;
     }
+    // Real activation request. Serial: no input-derived serial yet (see
+    // SeatProvider note); wlroots/labwc accept 0 for toplevel activation.
+    zwlr_foreign_toplevel_handle_v1_activate(object(), m_model->seat(), 0);
 }
 
 void ToplevelHandle::close() {
-    if (isInitialized() && !m_closed) {
-        qWarning() << "Toplevels: close needs wl_seat plumbing (live-session milestone)";
+    if (!isInitialized() || m_closed) return;
+    if (!m_model->seatAvailable()) {
+        qWarning() << "Toplevels: close unavailable — no wl_seat bound";
+        return;
     }
+    zwlr_foreign_toplevel_handle_v1_close(object(), m_model->seat(), 0);
 }
 
 void ToplevelHandle::minimize() {
@@ -170,6 +178,18 @@ int ToplevelsModel::indexOfHandle(::zwlr_foreign_toplevel_handle_v1* handle) con
     return -1;
 }
 
+bool ToplevelsModel::seatAvailable() const {
+    return m_seatProvider && m_seatProvider->hasSeat();
+}
+
+struct ::wl_seat* ToplevelsModel::seat() const {
+    return m_seatProvider ? m_seatProvider->seat() : nullptr;
+}
+
+void ToplevelsModel::setSeatProvider(SeatProvider* provider) {
+    m_seatProvider = provider;
+}
+
 void ToplevelsModel::handleAdded(::zwlr_foreign_toplevel_handle_v1* object) {
     beginInsertRows({}, static_cast<int>(m_items.size()), static_cast<int>(m_items.size()));
     m_items.append(new ToplevelHandle(object, this));
@@ -246,8 +266,17 @@ ToplevelManager::ToplevelManager(QObject* parent)
     // compositor's. If the global is absent, isActive() stays false —
     // every request path is gated on it (fail-closed).
     initialize();
+    ensureSeat();
     connect(this, &QWaylandClientExtension::activeChanged, this,
             &ToplevelManager::availableChanged);
+}
+
+void ToplevelManager::ensureSeat() {
+    // activate/close (v3) require wl_seat+serial; bind it via the public
+    // Qt native interface (C registry) — see SeatProvider.
+    m_seatProvider = new SeatProvider(this);
+    m_seatProvider->initialize();
+    m_model.setSeatProvider(m_seatProvider);
 }
 
 void ToplevelManager::zwlr_foreign_toplevel_manager_v1_toplevel(
