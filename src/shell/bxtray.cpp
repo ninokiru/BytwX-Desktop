@@ -18,7 +18,8 @@ static const QString kItemIface = QStringLiteral("org.kde.StatusNotifierItem");
 
 TrayModel::TrayModel(QObject* parent)
     : QAbstractListModel(parent) {
-    auto* bus = QDBusConnection::sessionBus();
+    // sessionBus() returns QDBusConnection by value — auto* cannot deduce it.
+    QDBusConnection bus = QDBusConnection::sessionBus();
     bus.connect(kWatcher, kWatcherPath, kWatcherIface,
                 QStringLiteral("StatusNotifierItemRegistered"),
                 this, SLOT(onItemRegistered(QString,QDBusObjectPath)));
