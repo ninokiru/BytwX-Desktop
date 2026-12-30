@@ -75,12 +75,12 @@ void ToplevelHandle::restore() {
 
 void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_title(const QString& title) {
     m_title = title;
-    m_model->itemTitle(this, title);
+    m_model->itemTitle(rawHandle(), title);
 }
 
 void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_app_id(const QString& app_id) {
     m_appId = app_id;
-    m_model->itemAppId(this, app_id);
+    m_model->itemAppId(rawHandle(), app_id);
 }
 
 // apt Qt 6.10 scanner passes raw wl_array (only strings/ints are decoded).
@@ -95,7 +95,7 @@ void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_state(wl_array* state) {
         }
     }
     m_flags = ToplevelState::parseStateArray(raw);
-    m_model->itemState(object());
+    m_model->itemState(rawHandle());
 }
 
 void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_done() {
@@ -105,7 +105,7 @@ void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_done() {
 
 void ToplevelHandle::zwlr_foreign_toplevel_handle_v1_closed() {
     m_closed = true;
-    m_model->handleClosed(object());
+    m_model->handleClosed(rawHandle());
 }
 
 // ---------------------------------------------------------------- model
