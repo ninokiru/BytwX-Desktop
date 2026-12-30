@@ -31,7 +31,12 @@ bool NotificationServer::registerService() {
 }
 
 static QString historyPath() {
-    const QString base = QStandardPaths::writableLocation(QStandardPaths::AppStateLocation);
+        // XDG_STATE_HOME per spec (matches docs: ~/.local/state/bytwx/).
+    // QStandardPaths::AppStateLocation is absent in some Qt 6.10 builds.
+    QString base = qEnvironmentVariable("XDG_STATE_HOME");
+    if (base.isEmpty()) {
+        base = QDir::homePath() + QStringLiteral("/.local/state");
+    }
     return base + QStringLiteral("/bytwx/notifications.json");
 }
 
