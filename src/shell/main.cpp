@@ -18,6 +18,7 @@
 #include "bxsortfilterproxy.h"
 #include "bxdesktopicons.h"
 #include "bxclipboard.h"
+#include "bxkeyboardshortcuts.h"
 #include "bxnotifications.h"
 #include "bxsearch.h"
 #include "bxquicksettings.h"
@@ -49,6 +50,7 @@ int main(int argc, char *argv[]) {
     BytwX::LayerShell layerShell;
     BytwX::ClipboardManager clipboardManager;
     BytwX::ShellService shellService;
+    BytwX::KeyboardShortcuts keyboardShortcuts;
 
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("BxSettings"), &settingsClient);
@@ -63,6 +65,8 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty(QStringLiteral("BxLayerShell"), &layerShell);
     engine.rootContext()->setContextProperty(QStringLiteral("BxClipboard"), &clipboardManager);
     engine.rootContext()->setContextProperty(QStringLiteral("BxShellService"), &shellService);
+    engine.rootContext()->setContextProperty(QStringLiteral("BxKeyboard"), &keyboardShortcuts);
+    keyboardShortcuts.registerDefaultShortcuts();
     searchProvider.setAppIndex(&appIndex);
     if (!notificationServer.registerService()) {
         qWarning() << "org.freedesktop.Notifications not owned — banners disabled";

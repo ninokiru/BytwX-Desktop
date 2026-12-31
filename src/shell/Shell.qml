@@ -935,6 +935,22 @@ Q.Window {
             BxCalendar.icsPath = String(ics)
         }
 
+        // Keyboard shortcuts (Phase 3).
+        BxKeyboard.launcherRequested.connect(function () { launcher.toggle() })
+        BxKeyboard.filesRequested.connect(function () { BxApps.launchByName("Files") })
+        BxKeyboard.terminalRequested.connect(function () { BxApps.launchByName("Terminal") })
+        BxKeyboard.lockScreenRequested.connect(function () {
+            // TODO: Trigger logind Lock via D-Bus (for now, just show lock screen)
+            lockScreen.locked = true
+        })
+        BxKeyboard.appLaunchRequested.connect(function (index) {
+            // Launch pinned app by index (from favorites/pinned list)
+            const pinned = BxSettings.values["shell.pinnedApps"] || []
+            if (index < pinned.length) {
+                BxApps.launchByName(pinned[index])
+            }
+        })
+
         // Layer-shell: dock panel as compositor layer surface (M3.1/Phase 2).
         if (BxLayerShell.available) {
             // Anchor bits: top=1, bottom=2, left=4, right=8

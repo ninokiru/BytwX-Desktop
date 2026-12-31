@@ -33,6 +33,7 @@ qt_add_executable(bytwx-shell
     src/shell/bxcalendar.cpp
     src/shell/bxshellservice.cpp
     src/shell/bxlogindclient.cpp
+    src/shell/bxkeyboardshortcuts.cpp
     src/shell/bxsortfilterproxy.h # AUTOMOC: QML-usable filter proxy (replaces missing third-party type)
     src/shell/bxclipboard.cpp
     src/wayland/bxtoplevels.cpp
