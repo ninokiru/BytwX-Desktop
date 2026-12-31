@@ -13,6 +13,7 @@
 #include <QQmlContext>
 #include <QQuickStyle>
 
+#include "bxaccessibility.h"
 #include "bxappindex.h"
 #include "bxcalendar.h"
 #include "bxsortfilterproxy.h"
@@ -51,6 +52,7 @@ int main(int argc, char *argv[]) {
     BytwX::ClipboardManager clipboardManager;
     BytwX::ShellService shellService;
     BytwX::KeyboardShortcuts keyboardShortcuts;
+    BytwX::AccessibilityManager accessibility;
 
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("BxSettings"), &settingsClient);
@@ -66,6 +68,7 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty(QStringLiteral("BxClipboard"), &clipboardManager);
     engine.rootContext()->setContextProperty(QStringLiteral("BxShellService"), &shellService);
     engine.rootContext()->setContextProperty(QStringLiteral("BxKeyboard"), &keyboardShortcuts);
+    engine.rootContext()->setContextProperty(QStringLiteral("BxAccessibility"), &accessibility);
     keyboardShortcuts.registerDefaultShortcuts();
     searchProvider.setAppIndex(&appIndex);
     if (!notificationServer.registerService()) {
