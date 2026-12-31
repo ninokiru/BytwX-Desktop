@@ -22,37 +22,41 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install Qt 6
-        uses: jurplel/install-qt-action@v4
-        with:
-          version: '6.7.*'
-          cache: true
-
-      - name: Install build tools
+      - name: Install Qt 6 and build tools (apt)
         run: |
+          set -eo pipefail
           sudo apt-get update
-          sudo apt-get install -y ninja-build
+          sudo apt-get install -y \
+            qt6-base-dev qt6-declarative-dev qt6-declarative-dev-tools \
+            qt6-wayland qml6-module-qtquick qml6-module-qtquick-controls \
+            qml6-module-qtquick-dialogs qml6-module-qtquick-layouts \
+            qml6-module-qtquick-effects qml6-module-qtquick-templates \
+            qml6-module-qtquick-window qml6-module-qtqml \
+            qml6-module-qtqml-workerscript qml6-module-qttest \
+            libgl1-mesa-dev ninja-build
 
       - name: Build
         run: |
+          set -eo pipefail
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build build
 
       - name: QML smoke test (shell loads without type errors)
         run: |
+          set -eo pipefail
           # QML modules are in build/qml/ (CMake OUTPUT_DIRECTORY)
           export QML2_IMPORT_PATH="$PWD/build/qml"
           export LD_LIBRARY_PATH="$PWD/build${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           export QT_QPA_PLATFORM=offscreen
-          
+
           # Run shell for 3 seconds, capture stderr
           timeout 3s ./build/bytwx-shell 2> shell-stderr.log || true
-          
+
           # Check for QML type errors
           if grep -q "is not a type" shell-stderr.log; then
             echo "::error::QML type errors found:"
             grep "is not a type" shell-stderr.log | head -10 | sed 's/^/::error::/'
             exit 1
           fi
-          
+
           echo "✅ Shell QML loads successfully (no type errors)"

@@ -17,19 +17,25 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install Qt 6
-        uses: jurplel/install-qt-action@v4
-        with:
-          version: '6.7.*'
-          cache: true
-
-      - name: Install build tools
+      # Use the Ubuntu 26.04 archive Qt 6.10 — the same toolchain the target
+      # image ships. Includes Qt6::QuickEffects (missing from aqt 6.7).
+      - name: Install Qt 6 and build tools (apt)
         run: |
+          set -eo pipefail
           sudo apt-get update
-          sudo apt-get install -y ninja-build
+          sudo apt-get install -y \
+            qt6-base-dev qt6-declarative-dev qt6-declarative-dev-tools \
+            qt6-wayland qml6-module-qtquick qml6-module-qtquick-controls \
+            qml6-module-qtquick-dialogs qml6-module-qtquick-layouts \
+            qml6-module-qtquick-effects qml6-module-qtquick-templates \
+            qml6-module-qtquick-window qml6-module-qtqml \
+            qml6-module-qtqml-workerscript qml6-module-qttest \
+            libgl1-mesa-dev ninja-build
+          qmake6 -query QT_VERSION 2>/dev/null || dpkg-query -W -f='${Version}\n' qt6-base-dev
 
       - name: Configure
         run: |
+          set -eo pipefail
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release 2>&1 | tee configure.log
 
       - name: Show configure errors
@@ -37,14 +43,18 @@ jobs:
         run: grep -iE "CMake Error|Error:" configure.log | sed 's/^/::error::/' || echo "::error::no error lines matched"
 
       - name: Build
-        run: cmake --build build 2>&1 | tee build.log
+        run: |
+          set -eo pipefail
+          cmake --build build 2>&1 | tee build.log
 
       - name: Show build errors
         if: failure()
         run: grep -iE "error" build.log | head -60 | sed 's/^/::error::/' || echo "::error::no matches"
 
       - name: Unit tests (toplevel state, M4-Labwc)
-        run: ctest --test-dir build --output-on-failure 2>&1 | tee tests.log
+        run: |
+          set -eo pipefail
+          QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure 2>&1 | tee tests.log
 
       - name: Show test failures
         if: failure()
