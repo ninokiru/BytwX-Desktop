@@ -104,7 +104,7 @@ Q.Item {
                 filterCaseSensitivity: Qt.CaseInsensitive
             }
 
-            Keys.onReturnPressed: grid.activateCurrent()
+            Q.Keys.onReturnPressed: grid.activateCurrent()
 
             delegate: Q.ItemDelegate {
                 id: card
@@ -129,7 +129,7 @@ Q.Item {
                                     ? "image://bytwx-icons/" + appId : ""
                             sourceSize: Qt.size(28, 28)
                             width: 28; height: 28
-                            fillMode: Image.PreserveAspectFit
+                            fillMode: Q.Image.PreserveAspectFit
                         }
 
                         Text {

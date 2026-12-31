@@ -26,7 +26,7 @@ Q.Rectangle {
     // Blur wallpaper background (simplified — solid dark overlay for now)
     color: Qt.rgba(0, 0, 0, 0.7)
 
-    Column {
+    Q.Column {
         anchors.centerIn: parent
         spacing: Theme.space6
 
@@ -42,7 +42,7 @@ Q.Rectangle {
                 anchors.centerIn: parent
                 text: (BxSettings.values["user.name"] || "U").charAt(0).toUpperCase()
                 font.pixelSize: Theme.sizeDisplay
-                font.weight: Font.SemiBold
+                font.weight: Q.Font.SemiBold
                 color: Theme.textPrimary
             }
         }
@@ -51,7 +51,7 @@ Q.Rectangle {
         Text {
             text: BxSettings.values["user.name"] || "User"
             font.pixelSize: Theme.sizeHeading1
-            font.weight: Font.SemiBold
+            font.weight: Q.Font.SemiBold
             color: Theme.textPrimary
             anchors.horizontalCenter: parent.horizontalCenter
         }
@@ -61,10 +61,10 @@ Q.Rectangle {
             id: passwordField
             width: 280
             placeholderText: qsTr("Password")
-            echoMode: TextInput.Password
+            echoMode: Q.TextInput.Password
             onAccepted: unlockButton.clicked()
 
-            Keys.onEscapePressed: event => {
+            Q.Keys.onEscapePressed: event => {
                 // Ignore Esc — must authenticate
                 event.accepted = true
             }
@@ -101,7 +101,7 @@ Q.Rectangle {
     }
 
     // Click anywhere to focus password field
-    MouseArea {
+    Q.MouseArea {
         anchors.fill: parent
         onClicked: passwordField.forceActiveFocus()
     }

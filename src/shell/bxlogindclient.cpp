@@ -1,7 +1,9 @@
 #include "bxlogindclient.h"
 
+#include <QCoreApplication>
 #include <QDBusInterface>
 #include <QDBusMessage>
+#include <QDBusReply>
 #include <QDBusVariant>
 #include <QDebug>
 

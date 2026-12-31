@@ -18,7 +18,7 @@ Q.Window {
     id: shellRoot
 
     visible: true
-    visibility: Window.Maximized
+    visibility: Q.Window.Maximized
     title: qsTr("BytwX")
     color: Theme.background
 
@@ -111,7 +111,7 @@ Q.Window {
     Q.Image {
         anchors.fill: parent
         source: shellRoot.wallpaper
-        fillMode: Image.PreserveAspectCrop
+        fillMode: Q.Image.PreserveAspectCrop
     }
 
     Q.GridView {
@@ -137,7 +137,7 @@ Q.Window {
                     source: icon && icon !== "" ? "image://bytwx-icons/" + icon : ""
                     sourceSize: Qt.size(32, 32)
                     width: 32; height: 32
-                    fillMode: Image.PreserveAspectFit
+                    fillMode: Q.Image.PreserveAspectFit
                     anchors.horizontalCenter: parent.horizontalCenter
                 }
                 Text {
@@ -219,7 +219,7 @@ Q.Window {
             Q.Image {
                 source: Qt.resolvedUrl("logo.png")
                 width: 64; height: 64
-                fillMode: Image.PreserveAspectFit
+                fillMode: Q.Image.PreserveAspectFit
             }
             Text {
                 variant: "heading2"
@@ -270,10 +270,10 @@ Q.Window {
                     height: 36
                     anchors.verticalCenter: parent ? parent.verticalCenter : undefined
 
-                    contentItem: Image {
+                    contentItem: Q.Image {
                         source: "image://bytwx-icons/" + pinnedButton.modelData.toLowerCase()
                         sourceSize: Qt.size(22, 22)
-                        fillMode: Image.PreserveAspectFit
+                        fillMode: Q.Image.PreserveAspectFit
                     }
                     background: Q.Rectangle {
                         radius: Theme.radiusSm
@@ -283,8 +283,8 @@ Q.Window {
                         BxApps.launchByName(pinnedButton.modelData)
                         shellRoot.recordLaunch(pinnedButton.modelData)
                     }
-                    ToolTip.visible: pinnedButton.hovered
-                    ToolTip.text: pinnedButton.modelData
+                    C.ToolTip.visible: pinnedButton.hovered
+                    C.ToolTip.text: pinnedButton.modelData
                 }
             }
 
@@ -312,7 +312,7 @@ Q.Window {
                                 source: runningButton.appId !== ""
                                         ? "image://bytwx-icons/" + runningButton.appId : ""
                                 sourceSize: Qt.size(20, 20)
-                                fillMode: Image.PreserveAspectFit
+                                fillMode: Q.Image.PreserveAspectFit
                                 anchors.centerIn: parent
                             }
                             // Running/active indicator dot (M3.3).
@@ -331,20 +331,20 @@ Q.Window {
                                    : (runningButton.hovered ? Theme.interactiveHover : "transparent")
                         }
                         onClicked: BxToplevels.activate(runningButton.index)
-                        ToolTip.visible: runningButton.hovered
-                        ToolTip.text: runningButton.title || runningButton.appId
+                        C.ToolTip.visible: runningButton.hovered
+                        C.ToolTip.text: runningButton.title || runningButton.appId
                     }
                 }
             }
 
             // Smart Capsule (Phase 3) — compact live status pill
             SmartCapsule {
-                Layout.alignment: Qt.AlignVCenter
+                L.Layout.alignment: Qt.AlignVCenter
                 onClicked: homeCenter.visible ? homeCenter.close()
                                               : homeCenter.openAbove(quickSettingsButton)
             }
 
-            Q.Item { Layout.fillWidth: true }
+            Q.Item { L.Layout.fillWidth: true }
 
             // System tray (M3.3) — SNI items, activate on click.
             Q.Row {
@@ -376,8 +376,8 @@ Q.Window {
                             color: trayItem.hovered ? Theme.interactiveHover : "transparent"
                         }
                         onClicked: BxTray.activate(trayItem.index)
-                        ToolTip.visible: trayItem.hovered
-                        ToolTip.text: trayItem.title || trayItem.service
+                        C.ToolTip.visible: trayItem.hovered
+                        C.ToolTip.text: trayItem.title || trayItem.service
                     }
                 }
             }
@@ -500,7 +500,7 @@ Q.Window {
                          onClicked: shellRoot.launcherTab = "favorites" }
                 Button { text: qsTr("Recent"); kind: shellRoot.launcherTab === "recent" ? "filled" : "ghost"
                          onClicked: shellRoot.launcherTab = "recent" }
-                Q.Item { Layout.fillWidth: true }
+                Q.Item { L.Layout.fillWidth: true }
             }
 
             // Unified results (M3.9): apps > settings pages > files.
@@ -538,7 +538,7 @@ Q.Window {
                             variant: "body"
                             text: resultRow.modelData.title
                             color: Theme.textPrimary
-                            Layout.fillWidth: true
+                            L.Layout.fillWidth: true
                             elide: Q.Text.ElideRight
                         }
                         Text {
@@ -577,7 +577,7 @@ Q.Window {
 
                 model: appProxy
 
-                Keys.onReturnPressed: {
+                Q.Keys.onReturnPressed: {
                     if (currentIndex >= 0) {
                         const name = appProxy.data(appProxy.index(currentIndex, 0), "name")
                         if (name !== undefined && name !== "") {
@@ -609,7 +609,7 @@ Q.Window {
                                     ? "image://bytwx-icons/" + icon : ""
                             sourceSize: Qt.size(32, 32)
                             width: 32; height: 32
-                            fillMode: Image.PreserveAspectFit
+                            fillMode: Q.Image.PreserveAspectFit
                             anchors.horizontalCenter: parent.horizontalCenter
                         }
                         Text {
@@ -688,7 +688,7 @@ Q.Window {
                          onClicked: calendarPanel.shown = new Date(calendarPanel.shown.getFullYear(), calendarPanel.shown.getMonth() - 1, 1) }
                 Text {
                     variant: "bodyStrong"
-                    Layout.fillWidth: true
+                    L.Layout.fillWidth: true
                     horizontalAlignment: Q.Text.AlignHCenter
                     text: calendarPanel.shown.toLocaleDateString(Qt.locale(), "MMMM yyyy")
                     color: Theme.textPrimary
@@ -764,14 +764,14 @@ Q.Window {
                         variant: "captionSmall"
                         text: modelData.date.slice(-2)
                         color: Theme.accent
-                        Layout.preferredWidth: 24
+                        L.Layout.preferredWidth: 24
                     }
                     Text {
                         variant: "caption"
                         text: modelData.summary
                         color: Theme.textPrimary
                         elide: Q.Text.ElideRight
-                        Layout.fillWidth: true
+                        L.Layout.fillWidth: true
                     }
                 }
             }
@@ -875,7 +875,7 @@ Q.Window {
                                         ? "image://bytwx-icons/" + switcherCard.appId : ""
                                 sourceSize: Qt.size(28, 28)
                                 width: 28; height: 28
-                                fillMode: Image.PreserveAspectFit
+                                fillMode: Q.Image.PreserveAspectFit
                                 anchors.horizontalCenter: parent.horizontalCenter
                             }
                             Text {

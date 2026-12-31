@@ -59,7 +59,7 @@ Popover {
 
                 Icon { name: "set-display"; size: 16; color: Theme.textSecondary }
                 Slider {
-                    Layout.fillWidth: true
+                    L.Layout.fillWidth: true
                     from: 0
                     to: 100
                     value: BxQuick.brightness
@@ -78,7 +78,7 @@ Popover {
                 variant: "body"
                 text: BxQuick.batteryStatus + " — " + BxQuick.batteryPercent + "%"
                 color: Theme.textPrimary
-                Layout.fillWidth: true
+                L.Layout.fillWidth: true
             }
         }
 

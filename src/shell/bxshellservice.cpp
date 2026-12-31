@@ -28,10 +28,11 @@ bool ShellService::registerService() {
             QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals)) {
         return false;
     }
-    return QDBusConnection::sessionBus().interface()->registerService(
+    QDBusReply<QString> reply = QDBusConnection::sessionBus().interface()->registerService(
         QStringLiteral("org.bytwx.Shell"),
         QDBusConnectionInterface::ReplaceExistingService,
         QDBusConnectionInterface::AllowReplacement);
+    return reply.isValid();
 }
 
 void ShellService::ShowSwitcher() {

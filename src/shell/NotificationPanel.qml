@@ -41,7 +41,7 @@ Popover {
                 variant: "heading3"
                 text: qsTr("Notifications") + (root.unread > 0 ? " · " + root.unread : "")
                 color: Theme.textPrimary
-                Layout.fillWidth: true
+                L.Layout.fillWidth: true
             }
             Button {
                 text: qsTr("Clear all")
@@ -83,12 +83,12 @@ Popover {
                     spacing: Theme.space1
 
                     L.RowLayout {
-                        Layout.fillWidth: true
+                        L.Layout.fillWidth: true
                         Text {
                             variant: "label"
                             text: entry.appName || qsTr("Application")
                             color: Theme.textSecondary
-                            Layout.fillWidth: true
+                            L.Layout.fillWidth: true
                         }
                         Q.MouseArea {
                             width: 18; height: 18
@@ -111,7 +111,7 @@ Popover {
                         text: entry.summary
                         color: Theme.textPrimary
                         elide: Q.Text.ElideRight
-                        Layout.fillWidth: true
+                        L.Layout.fillWidth: true
                     }
 
                     Text {
@@ -119,7 +119,7 @@ Popover {
                         text: entry.body
                         color: Theme.textSecondary
                         wrapMode: Q.Text.WordWrap
-                        Layout.fillWidth: true
+                        L.Layout.fillWidth: true
                         visible: entry.body !== ""
                     }
 

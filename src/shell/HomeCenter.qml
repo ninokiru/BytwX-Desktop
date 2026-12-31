@@ -36,7 +36,7 @@ Popover {
                 variant: "heading1"
                 text: Qt.formatDateTime(root.now, "HH:mm")
                 color: Theme.textPrimary
-                Layout.fillWidth: true
+                L.Layout.fillWidth: true
             }
             Text {
                 variant: "body"
@@ -53,7 +53,7 @@ Popover {
             spacing: Theme.space2
 
             Card {
-                Layout.fillWidth: true
+                L.Layout.fillWidth: true
                 title: qsTr("Battery")
                 width: 120
                 Text {
@@ -65,7 +65,7 @@ Popover {
             }
 
             Card {
-                Layout.fillWidth: true
+                L.Layout.fillWidth: true
                 title: qsTr("Network")
                 Text {
                     variant: "heading3"
@@ -100,7 +100,7 @@ Popover {
                     variant: "body"
                     text: modelData.summary
                     color: Theme.textPrimary
-                    Layout.fillWidth: true
+                    L.Layout.fillWidth: true
                     elide: Q.Text.ElideRight
                 }
             }
@@ -129,7 +129,7 @@ Popover {
             Button {
                 text: qsTr("Lock")
                 kind: "outlined"
-                Layout.fillWidth: true
+                L.Layout.fillWidth: true
                 onClicked: {
                     root.close()
                     BxQuick.suspend()
@@ -138,7 +138,7 @@ Popover {
             Button {
                 text: qsTr("Settings")
                 kind: "outlined"
-                Layout.fillWidth: true
+                L.Layout.fillWidth: true
                 onClicked: {
                     BxApps.launchByName("Settings")
                     root.close()
@@ -147,7 +147,7 @@ Popover {
             Button {
                 text: qsTr("Files")
                 kind: "outlined"
-                Layout.fillWidth: true
+                L.Layout.fillWidth: true
                 onClicked: {
                     BxApps.launchByName("Files")
                     root.close()

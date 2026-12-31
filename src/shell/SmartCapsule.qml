@@ -45,7 +45,7 @@ Q.Item {
         }
         Component.onCompleted: requestPaint()
         onVisibleChanged: requestPaint()
-        Connections {
+        Q.Connections {
             target: BxQuick
             function onBatteryChanged() { ring.requestPaint() }
         }
