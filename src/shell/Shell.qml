@@ -947,4 +947,10 @@ Q.Window {
             console.log("LayerShell: not available — panel stays as regular window")
         }
     }
+
+    // ---- Lock Screen (Phase 3) — shown on session lock ----
+    LockScreen {
+        id: lockScreen
+        locked: BxShellService.sessionLocked
+    }
 }

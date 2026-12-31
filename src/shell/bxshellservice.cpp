@@ -6,7 +6,21 @@
 namespace BytwX {
 
 ShellService::ShellService(QObject* parent)
-    : QObject(parent) {}
+    : QObject(parent)
+    , m_logind(new LogindClient(this))
+{
+    connect(m_logind, &LogindClient::sessionLocked, this, &ShellService::onSessionLocked);
+}
+
+bool ShellService::sessionLocked() const
+{
+    return m_logind->isLocked();
+}
+
+void ShellService::onSessionLocked(bool locked)
+{
+    emit sessionLockedChanged(locked);
+}
 
 bool ShellService::registerService() {
     if (!QDBusConnection::sessionBus().registerObject(

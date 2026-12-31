@@ -32,6 +32,7 @@ qt_add_executable(bytwx-shell
     src/shell/bxsearch.cpp
     src/shell/bxcalendar.cpp
     src/shell/bxshellservice.cpp
+    src/shell/bxlogindclient.cpp
     src/shell/bxsortfilterproxy.h # AUTOMOC: QML-usable filter proxy (replaces missing third-party type)
     src/shell/bxclipboard.cpp
     src/wayland/bxtoplevels.cpp
@@ -68,6 +69,7 @@ qt_add_qml_module(bytwx-shell
         src/shell/OverviewPanel.qml
         src/shell/HomeCenter.qml
         src/shell/SmartCapsule.qml
+        src/shell/LockScreen.qml
     RESOURCES
         assets/wallpaper.png
         assets/logo.png
