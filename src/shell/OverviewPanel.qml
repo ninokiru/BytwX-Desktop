@@ -54,7 +54,7 @@ Q.Item {
     Q.Keys.onEscapePressed: root.hide()
     Q.Keys.onReturnPressed: grid.activateCurrent()
 
-    Rectangle {
+    Q.Rectangle {
         anchors.fill: parent
         color: Qt.rgba(0, 0, 0, 0.55)
 
@@ -124,7 +124,7 @@ Q.Item {
                         spacing: Theme.space2
                         anchors.horizontalCenter: parent.horizontalCenter
 
-                        Image {
+                        Q.Image {
                             source: appId && appId !== ""
                                     ? "image://bytwx-icons/" + appId : ""
                             sourceSize: Qt.size(28, 28)

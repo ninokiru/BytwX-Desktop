@@ -125,7 +125,7 @@ Popover {
 
                     L.RowLayout {
                         visible: entry.actions.length > 0
-                        Repeater {
+                        Q.Repeater {
                             // Action labels are the even-indexed pair members.
                             model: {
                                 const labels = []

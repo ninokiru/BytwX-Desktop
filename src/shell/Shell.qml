@@ -14,7 +14,7 @@ import BytwX.Controls
 // panel position/height from settings, FDO notifications with banners + DND,
 // SNI tray. Window management (M3.5/M3.8) requires the compositor
 // integration milestone — decision doc: Phase-3/compositor-decision.md.
-Window {
+Q.Window {
     id: shellRoot
 
     visible: true
@@ -108,7 +108,7 @@ Window {
     }
 
     // ---- Desktop surface (M3.2) ----
-    Image {
+    Q.Image {
         anchors.fill: parent
         source: shellRoot.wallpaper
         fillMode: Image.PreserveAspectCrop
@@ -133,7 +133,7 @@ Window {
 
             contentItem: Q.Column {
                 spacing: Theme.space1
-                Image {
+                Q.Image {
                     source: icon && icon !== "" ? "image://bytwx-icons/" + icon : ""
                     sourceSize: Qt.size(32, 32)
                     width: 32; height: 32
@@ -216,7 +216,7 @@ Window {
             spacing: Theme.space2
             anchors.fill: parent
 
-            Image {
+            Q.Image {
                 source: Qt.resolvedUrl("logo.png")
                 width: 64; height: 64
                 fillMode: Image.PreserveAspectFit
@@ -260,7 +260,7 @@ Window {
             }
 
             // Pinned apps (M3.3) — real launches; pins in settings.
-            Repeater {
+            Q.Repeater {
                 model: shellRoot.pinnedApps
 
                 delegate: Q.ItemDelegate {
@@ -294,7 +294,7 @@ Window {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: BxToplevels.available
 
-                Repeater {
+                Q.Repeater {
                     model: BxToplevels.model
 
                     delegate: Q.ItemDelegate {
@@ -308,7 +308,7 @@ Window {
                         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
 
                         contentItem: Q.Item {
-                            Image {
+                            Q.Image {
                                 source: runningButton.appId !== ""
                                         ? "image://bytwx-icons/" + runningButton.appId : ""
                                 sourceSize: Qt.size(20, 20)
@@ -352,7 +352,7 @@ Window {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: BxTray.count > 0
 
-                Repeater {
+                Q.Repeater {
                     model: BxTray
 
                     delegate: Q.ItemDelegate {
@@ -459,7 +459,7 @@ Window {
                                                      : calendarPanel.openAbove(clock)
                 }
 
-                Timer {
+                Q.Timer {
                     interval: 1000
                     running: true
                     repeat: true
@@ -604,7 +604,7 @@ Window {
 
                     contentItem: Q.Column {
                         spacing: Theme.space1
-                        Image {
+                        Q.Image {
                             source: icon && icon !== ""
                                     ? "image://bytwx-icons/" + icon : ""
                             sourceSize: Qt.size(32, 32)
@@ -703,7 +703,7 @@ Window {
                 rowSpacing: 2
                 anchors.horizontalCenter: parent.horizontalCenter
 
-                Repeater {
+                Q.Repeater {
                     model: ["M", "T", "W", "T", "F", "S", "S"]
                     delegate: Text {
                         required property string modelData
@@ -716,7 +716,7 @@ Window {
                     }
                 }
 
-                Repeater {
+                Q.Repeater {
                     model: {
                         const first = new Date(calendarPanel.shown.getFullYear(),
                                                calendarPanel.shown.getMonth(), 1)
@@ -753,7 +753,7 @@ Window {
                 }
             }
 
-            Repeater {
+            Q.Repeater {
                 model: BxCalendar.eventsFor(calendarPanel.shown.getFullYear(),
                                             calendarPanel.shown.getMonth() + 1)
 
@@ -833,7 +833,7 @@ Window {
             visible = false
         }
 
-        Timer {
+        Q.Timer {
             id: commitTimer
             interval: 1500
             onTriggered: switcher.commit()
@@ -851,7 +851,7 @@ Window {
                 anchors.centerIn: parent
                 spacing: Theme.space3
 
-                Repeater {
+                Q.Repeater {
                     model: BxToplevels.model
 
                     delegate: Q.Rectangle {
@@ -870,7 +870,7 @@ Window {
                         Q.Column {
                             anchors.centerIn: parent
                             spacing: Theme.space1
-                            Image {
+                            Q.Image {
                                 source: switcherCard.appId !== ""
                                         ? "image://bytwx-icons/" + switcherCard.appId : ""
                                 sourceSize: Qt.size(28, 28)

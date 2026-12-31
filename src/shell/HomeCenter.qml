@@ -84,7 +84,7 @@ Popover {
             color: Theme.textSecondary
         }
 
-        Repeater {
+        Q.Repeater {
             model: {
                 const now = new Date()
                 return BxCalendar.eventsFor(now.getFullYear(), now.getMonth() + 1)
