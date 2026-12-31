@@ -106,7 +106,7 @@ Q.Item {
 
             Q.Keys.onReturnPressed: grid.activateCurrent()
 
-            delegate: Q.ItemDelegate {
+            delegate: C.ItemDelegate {
                 id: card
                 width: grid.cellWidth - Theme.space2
                 height: grid.cellHeight - Theme.space2

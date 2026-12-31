@@ -168,7 +168,7 @@ Q.Window {
         }
     }
 
-    Menu {
+    C.Menu {
         id: desktopMenu
 
         Q.ListModel {
@@ -188,7 +188,7 @@ Q.Window {
         }
     }
 
-    Menu {
+    C.Menu {
         id: desktopIconMenu
         Q.ListModel {
             id: desktopIconMenuModel
@@ -250,7 +250,7 @@ Q.Window {
             anchors.leftMargin: Theme.space3
             spacing: Theme.space2
 
-            Button {
+            C.Button {
                 id: launcherButton
                 text: qsTr("Apps")
                 kind: launcherPanel.visible ? "filled" : "ghost"
@@ -473,7 +473,7 @@ Q.Window {
     }
 
     // ---- Launcher (M3.4) — tabs, favorites, recent, keyboard ----
-    Popover {
+    C.Popover {
         id: launcherPanel
         width: 560
         height: 460
@@ -482,7 +482,7 @@ Q.Window {
         contentItem: Q.Column {
             spacing: Theme.space3
 
-            SearchField {
+            C.SearchField {
                 id: appSearch
                 width: parent.width
                 placeholderText: qsTr("Search…")
@@ -494,11 +494,11 @@ Q.Window {
 
             L.RowLayout {
                 width: parent.width
-                Button { text: qsTr("All"); kind: shellRoot.launcherTab === "all" ? "filled" : "ghost"
+                C.Button { text: qsTr("All"); kind: shellRoot.launcherTab === "all" ? "filled" : "ghost"
                          onClicked: shellRoot.launcherTab = "all" }
-                Button { text: qsTr("Favorites"); kind: shellRoot.launcherTab === "favorites" ? "filled" : "ghost"
+                C.Button { text: qsTr("Favorites"); kind: shellRoot.launcherTab === "favorites" ? "filled" : "ghost"
                          onClicked: shellRoot.launcherTab = "favorites" }
-                Button { text: qsTr("Recent"); kind: shellRoot.launcherTab === "recent" ? "filled" : "ghost"
+                C.Button { text: qsTr("Recent"); kind: shellRoot.launcherTab === "recent" ? "filled" : "ghost"
                          onClicked: shellRoot.launcherTab = "recent" }
                 Q.Item { L.Layout.fillWidth: true }
             }
@@ -646,7 +646,7 @@ Q.Window {
         }
     }
 
-    Menu {
+    C.Menu {
         id: launcherAppMenu
         Q.ListModel {
             id: launcherAppMenuModel
@@ -672,7 +672,7 @@ Q.Window {
 
     // Calendar flyout (M3.3) — real month grid; agenda needs a calendar
     // source (planned, not faked).
-    Popover {
+    C.Popover {
         id: calendarPanel
         width: 300
         height: 350
@@ -684,7 +684,7 @@ Q.Window {
 
             L.RowLayout {
                 width: parent.width
-                Button { text: "←"; kind: "ghost"
+                C.Button { text: "←"; kind: "ghost"
                          onClicked: calendarPanel.shown = new Date(calendarPanel.shown.getFullYear(), calendarPanel.shown.getMonth() - 1, 1) }
                 Text {
                     variant: "bodyStrong"
@@ -693,7 +693,7 @@ Q.Window {
                     text: calendarPanel.shown.toLocaleDateString(Qt.locale(), "MMMM yyyy")
                     color: Theme.textPrimary
                 }
-                Button { text: "→"; kind: "ghost"
+                C.Button { text: "→"; kind: "ghost"
                          onClicked: calendarPanel.shown = new Date(calendarPanel.shown.getFullYear(), calendarPanel.shown.getMonth() + 1, 1) }
             }
 
