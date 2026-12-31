@@ -206,7 +206,7 @@ Q.Window {
         onAccepted: BxSettings.setValue("personalization.wallpaper", selectedFile.toString())
     }
 
-    Dialog {
+    C.Dialog {
         id: aboutDialog
         title: qsTr("About BytwX")
         standardButtons: C.Dialog.Close
