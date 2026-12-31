@@ -14,7 +14,7 @@ KeyboardShortcuts::KeyboardShortcuts(QObject* parent)
 void KeyboardShortcuts::registerDefaultShortcuts()
 {
     // Super (Meta) key → launcher
-    QShortcut* superShortcut = new QShortcut(QKeySequence(Qt::Meta), this);
+    QShortcut* superShortcut = new QShortcut(QKeySequence(Qt::MetaModifier), this);
     connect(superShortcut, &QShortcut::activated, this, &KeyboardShortcuts::launcherRequested);
     m_shortcuts.append(superShortcut);
 
