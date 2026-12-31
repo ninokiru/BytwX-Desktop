@@ -60,8 +60,8 @@ private slots:
         FixtureToplevels fixture;
 
         QQmlComponent component(&engine);
-        component.loadUrl(QUrl(QStringLiteral(
-            "qrc:/qt/qml/BytwX/OverviewTest/OverviewPanel.qml")));
+        component.loadUrl(QUrl::fromLocalFile(QStringLiteral(
+            BYTWX_SHELL_SOURCE_DIR "/OverviewPanel.qml")));
         if (component.isError()) {
             const auto errors = component.errors();
             for (const QQmlError& e : errors) qWarning() << e.toString();
