@@ -1,4 +1,4 @@
-qt_add_executable(bytwx-toplevel-tests toplevel_tests.cpp ../bxtoplevels.cpp)
+qt_add_executable(bytwx-toplevel-tests toplevel_tests.cpp ../bxtoplevels.cpp ../bxseat.cpp)
 qt_generate_wayland_protocol_client_sources(bytwx-toplevel-tests
     FILES ${CMAKE_CURRENT_SOURCE_DIR}/../wlr-foreign-toplevel-management-unstable-v1.xml
 )
