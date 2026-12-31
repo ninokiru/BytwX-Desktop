@@ -1,0 +1,57 @@
+name: QML Smoke Test
+
+# Quick test: verify Shell.qml loads without QML type errors.
+# Runs the shell briefly with QML2_IMPORT_PATH set, checks for
+# "is not a type" errors in stderr.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Install Qt 6
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.7.*'
+          cache: true
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+
+      - name: QML smoke test (shell loads without type errors)
+        run: |
+          export QML2_IMPORT_PATH="$PWD/build"
+          export LD_LIBRARY_PATH="$PWD/build${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          export QT_QPA_PLATFORM=offscreen
+          
+          # Run shell for 3 seconds, capture stderr
+          timeout 3s ./build/bytwx-shell 2> shell-stderr.log || true
+          
+          # Check for QML type errors
+          if grep -q "is not a type" shell-stderr.log; then
+            echo "::error::QML type errors found:"
+            grep "is not a type" shell-stderr.log | head -10 | sed 's/^/::error::/'
+            exit 1
+          fi
+          
+          echo "✅ Shell QML loads successfully (no type errors)"
