@@ -15,6 +15,7 @@
 
 #include "bxappindex.h"
 #include "bxcalendar.h"
+#include "bxsortfilterproxy.h"
 #include "bxdesktopicons.h"
 #include "bxclipboard.h"
 #include "bxnotifications.h"
@@ -70,6 +71,10 @@ int main(int argc, char *argv[]) {
         qWarning() << "org.bytwx.Shell not owned — keybind switcher disabled";
     }
     engine.addImageProvider(QStringLiteral("bytwx-icons"), new BytwX::ThemeIconProvider());
+
+    // Instantiable QML type (same-module use needs no import in the shell QML).
+    qmlRegisterType<BytwX::SortFilterProxyModel>("BytwX.Shell", 1, 0,
+                                                 "SortFilterProxyModel");
 
     QObject::connect(
         &engine, &QQmlApplicationEngine::objectCreationFailed, &app,
