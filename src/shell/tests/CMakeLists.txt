@@ -18,6 +18,7 @@ target_link_libraries(bytwx-overview-tests PRIVATE
     Qt6::Qml
     Qt6::Gui
     Qt6::WaylandClient
+    Qt6::Test
     bytwx-coreplugin
     bytwx-primitivesplugin
     bytwx-controlsplugin

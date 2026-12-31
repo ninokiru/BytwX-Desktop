@@ -6,6 +6,7 @@ target_link_libraries(bytwx-toplevel-tests PRIVATE
     Qt6::Core
     Qt6::Gui
     Qt6::WaylandClient
+    Qt6::Test
 )
 target_include_directories(bytwx-toplevel-tests PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/..)
 add_test(NAME foreign-toplevel-state COMMAND bytwx-toplevel-tests)
