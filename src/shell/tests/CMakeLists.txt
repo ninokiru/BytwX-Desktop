@@ -29,8 +29,7 @@ target_include_directories(bytwx-overview-tests PRIVATE
     ${CMAKE_CURRENT_BINARY_DIR}
 )
 target_compile_definitions(bytwx-overview-tests PRIVATE
-    BYTWX_QML_IMPORT_DIR="${CMAKE_BINARY_DIR}"
-    BYTWX_SHELL_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/.."
+    BYTWX_QML_IMPORT_DIR="${CMAKE_BINARY_DIR}/qml"
 )
 add_test(NAME overview-panel COMMAND bytwx-overview-tests)
 set_tests_properties(overview-panel PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
