@@ -344,7 +344,7 @@ Q.Window {
                                               : homeCenter.openAbove(quickSettingsButton)
             }
 
-            L.Item { Layout.fillWidth: true }
+            Q.Item { Layout.fillWidth: true }
 
             // System tray (M3.3) — SNI items, activate on click.
             Q.Row {
@@ -500,7 +500,7 @@ Q.Window {
                          onClicked: shellRoot.launcherTab = "favorites" }
                 Button { text: qsTr("Recent"); kind: shellRoot.launcherTab === "recent" ? "filled" : "ghost"
                          onClicked: shellRoot.launcherTab = "recent" }
-                L.Item { Layout.fillWidth: true }
+                Q.Item { Layout.fillWidth: true }
             }
 
             // Unified results (M3.9): apps > settings pages > files.
@@ -847,7 +847,7 @@ Q.Window {
             elevation: 3
             color: Theme.surfaceOverlay
 
-            L.Row {
+            Q.Row {
                 anchors.centerIn: parent
                 spacing: Theme.space3
 
