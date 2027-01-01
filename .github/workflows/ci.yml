@@ -30,7 +30,7 @@ jobs:
             qml6-module-qtquick-effects qml6-module-qtquick-templates \
             qml6-module-qtquick-window qml6-module-qtqml qml6-module-qtqml-models \
             qml6-module-qtqml-workerscript qml6-module-qttest \
-            libgl1-mesa-dev ninja-build qttools6-dev-tools
+            libgl1-mesa-dev ninja-build qt6-tools-dev-tools
           qmake6 -query QT_VERSION 2>/dev/null || dpkg-query -W -f='${Version}\n' qt6-base-dev
 
       - name: Configure
