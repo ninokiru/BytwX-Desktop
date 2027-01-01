@@ -16,6 +16,7 @@
 #include "bxaccessibility.h"
 #include "bxappindex.h"
 #include "bxcalendar.h"
+#include "bxpamauth.h"
 #include "bxsortfilterproxy.h"
 #include "bxdesktopicons.h"
 #include "bxclipboard.h"
@@ -59,6 +60,9 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty(QStringLiteral("BxApps"), &appIndex);
     engine.rootContext()->setContextProperty(QStringLiteral("BxQuick"), &quickSettings);
     engine.rootContext()->setContextProperty(QStringLiteral("BxTray"), &trayModel);
+    // Lock-screen authentication (L7): fail closed when built without PAM.
+    BytwX::PamAuth pamAuth;
+    engine.rootContext()->setContextProperty(QStringLiteral("BxAuth"), &pamAuth);
     engine.rootContext()->setContextProperty(QStringLiteral("BxDesktopIcons"), &desktopIcons);
     engine.rootContext()->setContextProperty(QStringLiteral("BxNotifications"), &notificationServer);
     engine.rootContext()->setContextProperty(QStringLiteral("BxSearch"), &searchProvider);

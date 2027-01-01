@@ -11,7 +11,9 @@ namespace BytwX {
 
 LogindClient::LogindClient(QObject* parent)
     : QObject(parent)
-    , m_conn(QDBusConnection::sessionBus())
+    // systemd-logind publishes org.freedesktop.login1 on the SYSTEM bus —
+    // the session bus has no such service (P0 review fix).
+    , m_conn(QDBusConnection::systemBus())
 {
     // Find our session path from XDG_SESSION_PATH or query logind
     QByteArray sessionPath = qgetenv("XDG_SESSION_PATH");

@@ -19,6 +19,32 @@ Q.Rectangle {
     // Visible when session is locked (bound by Shell.qml)
     property bool locked: false
 
+    // Authentication state (PAM via BxAuth — L7; P0 review: no fake unlock)
+    property bool authBusy: false
+    property string authError: ""
+
+    function tryUnlock() {
+        if (authBusy || !BxAuth.available) return // fail closed
+        authError = ""
+        authBusy = true
+        BxAuth.authenticate(passwordField.text)
+    }
+
+    Q.Component.onCompleted: {
+        BxAuth.finished.connect(function(success, message) {
+            authBusy = false
+            if (success) {
+                locked = false
+                passwordField.text = ""
+                authError = ""
+            } else {
+                authError = message || qsTr("Authentication failed")
+                passwordField.selectAll()
+                passwordField.forceActiveFocus()
+            }
+        })
+    }
+
     anchors.fill: parent
     visible: locked
     z: 1000 // Above everything else
@@ -62,7 +88,8 @@ Q.Rectangle {
             width: 280
             placeholderText: qsTr("Password")
             echoMode: Q.TextInput.Password
-            onAccepted: unlockButton.clicked()
+            enabled: !authBusy && BxAuth.available
+            onAccepted: lockScreen.tryUnlock()
 
             Q.Keys.onEscapePressed: event => {
                 // Ignore Esc — must authenticate
@@ -70,23 +97,33 @@ Q.Rectangle {
             }
         }
 
-        // Unlock button
+        // Unlock button — PAM authentication only (L7). There is NO unlock
+        // path without verified credentials; builds without PAM show a
+        // disabled button (fail closed, P0 review).
         Button {
             id: unlockButton
-            text: qsTr("Unlock")
+            text: authBusy ? qsTr("Verifying…")
+                           : (BxAuth.available ? qsTr("Unlock")
+                                               : qsTr("Unlock unavailable"))
+            enabled: !authBusy && BxAuth.available
             kind: "filled"
             anchors.horizontalCenter: parent.horizontalCenter
-            onClicked: {
-                // TODO: Integrate with logind Unlock via D-Bus
-                // For now, just close the lock screen (placeholder)
-                lockScreen.locked = false
-                passwordField.text = ""
-            }
+            onClicked: lockScreen.tryUnlock()
+        }
+
+        // Auth feedback (error / busy hint)
+        Text {
+            text: authBusy ? qsTr("Verifying password…") : authError
+            visible: authBusy || authError !== ""
+            font.pixelSize: Theme.sizeCaption
+            color: authBusy ? Theme.textSecondary : Theme.error
+            anchors.horizontalCenter: parent.horizontalCenter
         }
 
         // Hint text
         Text {
             text: qsTr("Press Enter or click Unlock")
+            visible: BxAuth.available && !authBusy
             font.pixelSize: Theme.sizeCaption
             color: Theme.textSecondary
             anchors.horizontalCenter: parent.horizontalCenter

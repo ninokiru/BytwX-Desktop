@@ -36,6 +36,8 @@ qt_add_executable(bytwx-shell
     src/shell/bxkeyboardshortcuts.cpp
     src/shell/bxaccessibility.cpp
     src/shell/bxsortfilterproxy.h # AUTOMOC: QML-usable filter proxy (replaces missing third-party type)
+    src/shell/bxpamauth.h # AUTOMOC: PAM-backed lock-screen authentication (L7)
+    src/shell/bxpamauth.cpp
     src/shell/bxclipboard.cpp
     src/wayland/bxtoplevels.cpp
     src/wayland/bxseat.cpp
@@ -88,6 +90,30 @@ target_link_libraries(bytwx-shell PRIVATE
     bytwx-controlsplugin
     bytwx-fonts
 )
+
+# ---------------------------------------------------------------------------
+# PAM lock-screen authentication (L7). Fail closed: when PAM is unavailable
+# the shell builds without it and the lock UI exposes NO unlock path
+# (bxpamauth.h available() == false).
+# ---------------------------------------------------------------------------
+option(BYTWX_ENABLE_PAM "Build PAM-backed lock-screen authentication" ON)
+set(BYTWX_PAM_SERVICE "common-auth" CACHE STRING
+    "PAM service stack used for lock-screen authentication")
+if(BYTWX_ENABLE_PAM)
+    find_path(PAM_INCLUDE_DIR NAMES security/pam_appl.h)
+    find_library(PAM_LIBRARY NAMES pam)
+    if(PAM_INCLUDE_DIR AND PAM_LIBRARY)
+        target_compile_definitions(bytwx-shell PRIVATE
+            BYTWX_HAVE_PAM=1
+            BYTWX_PAM_SERVICE="${BYTWX_PAM_SERVICE}"
+        )
+        target_include_directories(bytwx-shell PRIVATE ${PAM_INCLUDE_DIR})
+        target_link_libraries(bytwx-shell PRIVATE ${PAM_LIBRARY})
+        message(STATUS "BytwX lock-screen authentication: PAM (${PAM_LIBRARY}, service ${BYTWX_PAM_SERVICE})")
+    else()
+        message(STATUS "Bytwx lock-screen authentication: PAM NOT found — build fails closed (no unlock path)")
+    endif()
+endif()
 
 target_include_directories(bytwx-shell PRIVATE src/shell src/wayland ${CMAKE_CURRENT_BINARY_DIR})
 
