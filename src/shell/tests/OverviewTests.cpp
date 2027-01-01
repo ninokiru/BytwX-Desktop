@@ -98,6 +98,9 @@ private slots:
         qWarning() << "overview diag: invoke show(true-branch)=" << invoked
                    << "shown=" << obj->property("shown")
                    << "visible=" << obj->property("visible");
+        // Allow QML binding propagation (visible: shown) to process.
+        QCoreApplication::processEvents();
+        QTest::qWait(50);
         QCOMPARE(obj->property("visible").toBool(), true);
 
         invoked = QMetaObject::invokeMethod(obj.get(), "hide");
