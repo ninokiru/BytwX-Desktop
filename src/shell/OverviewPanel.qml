@@ -80,6 +80,7 @@ Q.Item {
 
         SearchField {
             id: searchField
+            objectName: "searchField"
             width: Math.min(420, parent.width)
             anchors.horizontalCenter: parent.horizontalCenter
             placeholderText: qsTr("Filter windows…")
