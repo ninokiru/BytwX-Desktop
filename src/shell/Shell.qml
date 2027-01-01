@@ -2,7 +2,7 @@ import QtQuick as Q
 import QtQuick.Controls as C
 import QtQuick.Dialogs as D
 import QtQuick.Layouts as L
-import QtQmlModels as M
+import BytwX.ProxyModels
 import QtCore
 import BytwX.Core
 import BytwX.Primitives
@@ -589,12 +589,12 @@ Q.Window {
                     }
                 }
 
-                M.SortFilterProxyModel {
+                SortFilterProxyModel {
                     id: appProxy
                     sourceModel: BxApps
                     filterRoleName: "name"
                     filterString: "*" + appsGrid.filter + "*"
-                    filterSyntax: M.SortFilterProxyModel.Wildcard
+                    filterSyntax: SortFilterProxyModel.Wildcard
                     filterCaseSensitivity: Qt.CaseInsensitive
                 }
 

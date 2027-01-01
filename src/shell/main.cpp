@@ -82,6 +82,11 @@ int main(int argc, char *argv[]) {
     // Instantiable QML type (same-module use needs no import in the shell QML).
     qmlRegisterType<BytwX::SortFilterProxyModel>("BytwX.Shell", 1, 0,
                                                  "SortFilterProxyModel");
+    // Explicit-import URI shared with test binaries (OverviewTests registers
+    // the same uri — Qt ships no QML-usable filter proxy; see
+    // bxsortfilterproxy.h).
+    qmlRegisterType<BytwX::SortFilterProxyModel>("BytwX.ProxyModels", 1, 0,
+                                                 "SortFilterProxyModel");
 
     QObject::connect(
         &engine, &QQmlApplicationEngine::objectCreationFailed, &app,

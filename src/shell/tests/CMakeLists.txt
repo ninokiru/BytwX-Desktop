@@ -1,6 +1,9 @@
 # Overview UI/model tests (M3.5). Loads the real OverviewPanel.qml against a
 # fixture list model — no product state is mocked (TESTING.md).
-qt_add_executable(bytwx-overview-tests OverviewTests.cpp)
+qt_add_executable(bytwx-overview-tests
+    OverviewTests.cpp
+    ../bxsortfilterproxy.h # AUTOMOC: SortFilterProxyModel registered in OverviewTests.cpp
+)
 qt_add_qml_module(bytwx-overview-tests
     URI BytwX.OverviewTest
     VERSION 1.0

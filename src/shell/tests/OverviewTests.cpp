@@ -8,6 +8,9 @@
 #include <QQuickItem>
 #include <QAbstractListModel>
 #include <QStandardPaths>
+#include <QtQml>
+
+#include "shell/bxsortfilterproxy.h"
 
 #include <memory>
 
@@ -56,6 +59,11 @@ private slots:
         QQmlEngine engine;
         // BytwX QML modules are static plugins linked into this test binary.
         engine.addImportPath(QStringLiteral(BYTWX_QML_IMPORT_DIR));
+        // The shell registers the filter proxy in main.cpp; the test binary
+        // registers the same type under the shared import uri (Qt ships no
+        // QML-usable SortFilterProxyModel — bxsortfilterproxy.h).
+        qmlRegisterType<BytwX::SortFilterProxyModel>("BytwX.ProxyModels", 1, 0,
+                                                     "SortFilterProxyModel");
 
         FixtureToplevels fixture;
 
