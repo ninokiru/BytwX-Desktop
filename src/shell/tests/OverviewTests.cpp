@@ -90,10 +90,18 @@ private slots:
         QCOMPARE(obj->property("visible").toBool(), false);
 
         obj->setProperty("available", true);
+        qWarning() << "overview diag: before show available=" << obj->property("available")
+                   << "visible=" << obj->property("visible")
+                   << "opacity=" << obj->property("opacity");
         invoked = QMetaObject::invokeMethod(obj.get(), "show");
+        qWarning() << "overview diag: after invoke show invoked=" << invoked
+                   << "visible=" << obj->property("visible")
+                   << "opacity=" << obj->property("opacity");
         // Allow QML binding propagation for opacity/visible.
         QCoreApplication::processEvents();
         QTest::qWait(50);
+        qWarning() << "overview diag: after wait visible=" << obj->property("visible")
+                   << "opacity=" << obj->property("opacity");
         QCOMPARE(obj->property("visible").toBool(), true);
 
         invoked = QMetaObject::invokeMethod(obj.get(), "hide");
