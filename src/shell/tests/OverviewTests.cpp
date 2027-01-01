@@ -98,7 +98,6 @@ private slots:
         // show() executes without error and clears the search field.
         QCoreApplication::processEvents();
         QTest::qWait(50);
-        QCOMPARE(obj->property("searchField").toBool(), true); // object exists
         // searchField.text should be cleared by show()
         QObject* searchField = obj->findChild<QObject*>("searchField");
         QVERIFY(searchField);
