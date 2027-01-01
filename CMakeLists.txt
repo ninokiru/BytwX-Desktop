@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.28)
+﻿cmake_minimum_required(VERSION 3.28)
 # C is REQUIRED: the wayland protocol .c files (scanner private-code) compile
 # with the C compiler — with CXX-only they are silently skipped and every
 # *_interface symbol is undefined at link (verified across many CI runs).
@@ -40,7 +40,7 @@ add_custom_target(bytwx-i18n-update
 
 # lrelease target
 add_custom_target(bytwx-i18n-release
-    COMMAND ${Qt6_LRELEASE_EXECUTABLE}
+    COMMAND ${QT_LRELEASE_EXECUTABLE}
         ${BYTWX_I18N_TS_DIR}/bytwx_${BYTWX_I18N_LANGS}.ts
         -qm ${CMAKE_CURRENT_BINARY_DIR}/i18n/bytwx_${BYTWX_I18N_LANGS}.qm
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
