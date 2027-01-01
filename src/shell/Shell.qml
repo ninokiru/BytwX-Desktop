@@ -127,7 +127,7 @@ Q.Window {
         model: BxDesktopIcons
         clip: true
 
-        delegate: Q.ItemDelegate {
+        delegate: C.ItemDelegate {
             id: desktopIconCell
             width: desktopIcons.cellWidth
             height: desktopIcons.cellHeight
@@ -264,7 +264,7 @@ Q.Window {
             Q.Repeater {
                 model: shellRoot.pinnedApps
 
-                delegate: Q.ItemDelegate {
+                delegate: C.ItemDelegate {
                     id: pinnedButton
                     required property string modelData
                     width: 36
@@ -298,7 +298,7 @@ Q.Window {
                 Q.Repeater {
                     model: BxToplevels.model
 
-                    delegate: Q.ItemDelegate {
+                    delegate: C.ItemDelegate {
                         id: runningButton
                         required property string title
                         required property string appId
@@ -356,7 +356,7 @@ Q.Window {
                 Q.Repeater {
                     model: BxTray
 
-                    delegate: Q.ItemDelegate {
+                    delegate: C.ItemDelegate {
                         id: trayItem
                         required property string title
                         required property string iconName
@@ -384,7 +384,7 @@ Q.Window {
             }
 
             // Quick settings button (M3.6).
-            Q.ItemDelegate {
+            C.ItemDelegate {
                 id: quickSettingsButton
                 anchors.verticalCenter: parent.verticalCenter
                 width: 32; height: 32
@@ -406,7 +406,7 @@ Q.Window {
             }
 
             // Notification bell (M3.7) with unread badge.
-            Q.ItemDelegate {
+            C.ItemDelegate {
                 id: notifButton
                 anchors.verticalCenter: parent.verticalCenter
                 width: 32; height: 32
@@ -515,7 +515,7 @@ Q.Window {
 
                 property var results: []
 
-                delegate: Q.ItemDelegate {
+                delegate: C.ItemDelegate {
                     id: resultRow
                     required property int index
                     required property var modelData
@@ -598,7 +598,7 @@ Q.Window {
                     filterCaseSensitivity: Qt.CaseInsensitive
                 }
 
-                delegate: Q.ItemDelegate {
+                delegate: C.ItemDelegate {
                     id: appCell
                     width: appsGrid.cellWidth
                     height: appsGrid.cellHeight
