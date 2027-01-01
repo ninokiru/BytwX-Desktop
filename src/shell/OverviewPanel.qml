@@ -32,23 +32,27 @@ Q.Item {
     signal windowClosed(int index)
     signal dismissed()
 
-    visible: false
-    opacity: visible ? 1 : 0
+    // Overlay visibility is driven by a plain property: imperative writes to
+    // a property that carries a `visible: false` binding fight the binding
+    // and the C++ test observes stale state (OverviewTests show/hide).
+    property bool shown: false
+    visible: shown
+    opacity: shown ? 1 : 0
     Q.Behavior on opacity { Q.NumberAnimation { duration: Theme.durationBase } }
 
     function show() {
         if (!available) return // fail-closed: no backend, no overview
         searchField.text = ""
-        visible = true
+        shown = true
         searchField.forceActiveFocus()
     }
 
     function hide() {
-        visible = false
+        shown = false
     }
 
     function toggle() {
-        visible ? hide() : show()
+        shown ? hide() : show()
     }
 
     // Escape / backdrop click dismiss; Enter activates current.
