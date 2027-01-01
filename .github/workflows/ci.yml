@@ -23,7 +23,7 @@ jobs:
         run: |
           set -eo pipefail
           sudo apt-get update
-          export PATH="/usr/lib/qt6/bin:$PATH"\nsudo apt-get install -y \\
+          export PATH="/usr/lib/qt6/bin:/usr/lib/x86_64-linux-gnu/qt6/bin:$PATH"\n  # Verify lupdate/lrelease exist\n  ls -la /usr/lib/qt6/bin/ 2>/dev/null || true\n  ls -la /usr/lib/x86_64-linux-gnu/qt6/bin/ 2>/dev/null || true\n  which lupdate || true\n  which lrelease || true\nsudo apt-get install -y \\
             qt6-base-dev qt6-declarative-dev qt6-declarative-dev-tools \
             qt6-wayland qt6-wayland-dev libwayland-dev wayland-protocols qml6-module-qtquick qml6-module-qtquick-controls \
             qml6-module-qtquick-dialogs qml6-module-qtquick-layouts \
