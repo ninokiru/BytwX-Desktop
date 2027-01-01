@@ -24,7 +24,7 @@ Q.Window {
     color: Theme.background
 
     // Theme engine wiring (M2.9): org.bytwx.Settings theme.* → tokens.
-    Binding {
+    Q.Binding {
         target: Theme
         property: "mode"
         value: {
@@ -32,7 +32,7 @@ Q.Window {
             return v === undefined ? "system" : String(v)
         }
     }
-    Binding {
+    Q.Binding {
         target: Theme
         property: "accentName"
         value: {
@@ -40,7 +40,7 @@ Q.Window {
             return v === undefined ? "teal" : String(v)
         }
     }
-    Binding {
+    Q.Binding {
         target: Theme
         property: "density"
         value: {
@@ -48,7 +48,7 @@ Q.Window {
             return v === undefined ? "compact" : String(v)
         }
     }
-    Binding {
+    Q.Binding {
         target: Theme
         property: "reducedMotion"
         value: {
@@ -56,7 +56,7 @@ Q.Window {
             return v === undefined ? false : v === true || v === "true"
         }
     }
-    Binding {
+    Q.Binding {
         target: Theme
         property: "highContrast"
         value: {
@@ -174,10 +174,10 @@ Q.Window {
 
         Q.ListModel {
             id: desktopMenuModel
-            ListElement { label: "Change Wallpaper…"; iconName: "act-edit" }
-            ListElement { label: "Open Terminal"; iconName: "app-terminal" }
-            ListElement { separator: true }
-            ListElement { label: "About BytwX"; iconName: "st-info" }
+            Q.ListElement { label: "Change Wallpaper…"; iconName: "act-edit" }
+            Q.ListElement { label: "Open Terminal"; iconName: "app-terminal" }
+            Q.ListElement { separator: true }
+            Q.ListElement { label: "About BytwX"; iconName: "st-info" }
         }
         model: desktopMenuModel
 
@@ -193,7 +193,7 @@ Q.Window {
         id: desktopIconMenu
         Q.ListModel {
             id: desktopIconMenuModel
-            ListElement { label: "Open"; iconName: "act-open" }
+            Q.ListElement { label: "Open"; iconName: "act-open" }
         }
         model: desktopIconMenuModel
         onActivated: BxDesktopIcons.open(desktopIcons.currentIndex)
@@ -651,7 +651,7 @@ Q.Window {
         id: launcherAppMenu
         Q.ListModel {
             id: launcherAppMenuModel
-            ListElement { label: "Pin/Unpin favorite"; iconName: "act-edit" }
+            Q.ListElement { label: "Pin/Unpin favorite"; iconName: "act-edit" }
         }
         model: launcherAppMenuModel
         onActivated: shellRoot.toggleFavorite(
