@@ -43,7 +43,7 @@ Q.Item {
             ctx.lineCap = "round"
             ctx.stroke()
         }
-        Component.onCompleted: requestPaint()
+        Q.Component.onCompleted: requestPaint()
         onVisibleChanged: requestPaint()
         Q.Connections {
             target: BxQuick

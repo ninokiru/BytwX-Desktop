@@ -909,7 +909,7 @@ Q.Window {
         y: 64
     }
 
-    Component.onCompleted: {
+    Q.Component.onCompleted: {
         // Connect ONCE — repeated connects inside the handler stack up.
         banner.actionClicked.connect(function () {
             notificationPanel.openAbove(notifButton)

@@ -34,7 +34,7 @@ Q.Item {
 
     visible: false
     opacity: visible ? 1 : 0
-    Behavior on opacity { Q.NumberAnimation { duration: Theme.durationBase } }
+    Q.Behavior on opacity { Q.NumberAnimation { duration: Theme.durationBase } }
 
     function show() {
         if (!available) return // fail-closed: no backend, no overview
