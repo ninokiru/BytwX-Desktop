@@ -474,7 +474,7 @@ Q.Window {
     }
 
     // ---- Launcher (M3.4) — tabs, favorites, recent, keyboard ----
-    C.Popover {
+    Popover {
         id: launcherPanel
         width: 560
         height: 460
@@ -483,7 +483,7 @@ Q.Window {
         contentItem: Q.Column {
             spacing: Theme.space3
 
-            C.SearchField {
+            SearchField {
                 id: appSearch
                 width: parent.width
                 placeholderText: qsTr("Search…")
@@ -673,7 +673,7 @@ Q.Window {
 
     // Calendar flyout (M3.3) — real month grid; agenda needs a calendar
     // source (planned, not faked).
-    C.Popover {
+    Popover {
         id: calendarPanel
         width: 300
         height: 350
