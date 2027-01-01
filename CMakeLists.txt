@@ -7,9 +7,51 @@ project(BytwXDesktop VERSION 0.1.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Qml Quick QuickControls2 QuickEffects DBus WaylandClient Test)
+find_package(Qt6 REQUIRED COMPONENTS Qml Quick QuickControls2 QuickEffects DBus WaylandClient Test LinguistTools)
 
 qt_standard_project_setup()
+
+# ---------------------------------------------------------------------------
+# i18n: lupdate/lrelease integration (source language = English, targets = vi_VN + others)
+# ---------------------------------------------------------------------------
+set(BYTWX_I18N_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src")
+set(BYTWX_I18N_TS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/i18n")
+set(BYTWX_I18N_LANGS "vi_VN")  # Add more: de_DE fr_FR zh_CN ...
+
+# Collect all QML + C++ sources for lupdate
+file(GLOB_RECURSE BYTWX_QML_SOURCES
+    "${BYTWX_I18N_SOURCE_DIR}/shell/*.qml"
+)
+file(GLOB_RECURSE BYTWX_CPP_SOURCES
+    "${BYTWX_I18N_SOURCE_DIR}/shell/*.cpp"
+    "${BYTWX_I18N_SOURCE_DIR}/shell/*.h"
+    "${BYTWX_I18N_SOURCE_DIR}/wayland/*.cpp"
+    "${BYTWX_I18N_SOURCE_DIR}/wayland/*.h"
+)
+
+# lupdate target
+add_custom_target(bytwx-i18n-update
+    COMMAND ${Qt6_LUPDATE_EXECUTABLE}
+        ${BYTWX_QML_SOURCES} ${BYTWX_CPP_SOURCES}
+        -ts ${BYTWX_I18N_TS_DIR}/bytwx_${BYTWX_I18N_LANGS}.ts
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+    COMMENT "Updating translation files (lupdate)"
+)
+
+# lrelease target
+add_custom_target(bytwx-i18n-release
+    COMMAND ${Qt6_LRELEASE_EXECUTABLE}
+        ${BYTWX_I18N_TS_DIR}/bytwx_${BYTWX_I18N_LANGS}.ts
+        -qm ${CMAKE_CURRENT_BINARY_DIR}/i18n/bytwx_${BYTWX_I18N_LANGS}.qm
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+    COMMENT "Releasing translation files (lrelease)"
+)
+
+# Install .qm files
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/i18n/bytwx_${BYTWX_I18N_LANGS}.qm
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/bytwx/i18n
+    COMPONENT translations
+)
 
 # ---------------------------------------------------------------------------
 # BytwX-Design-System — consumed as a tagged release (ARCHITECTURE.md §4.3).

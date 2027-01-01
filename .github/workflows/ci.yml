@@ -59,3 +59,22 @@ jobs:
       - name: Show test failures
         if: failure()
         run: grep -B2 -A8 "FAILED|test result" tests.log | head -60 | sed 's/^/::error::/' || true
+
+      - name: i18n check (lupdate dry-run + verify no missing translations)
+        run: |
+          set -eo pipefail
+          # Generate/update .ts files
+          ${Qt6_LUPDATE_EXECUTABLE} src/shell/*.qml src/shell/*.cpp src/shell/*.h src/wayland/*.cpp src/wayland/*.h -ts i18n/bytwx_vi_VN.ts
+          # Check for unfinished translations
+          if grep -r 'type="unfinished"' i18n/bytwx_vi_VN.ts; then
+            echo "::error::Found unfinished translations in i18n/bytwx_vi_VN.ts"
+            grep -n 'type="unfinished"' i18n/bytwx_vi_VN.ts | head -20
+            exit 1
+          fi
+          echo "✅ All translations complete"
+
+      - name: Build translations (lrelease)
+        run: |
+          set -eo pipefail
+          ${Qt6_LRELEASE_EXECUTABLE} i18n/bytwx_vi_VN.ts -qm build/i18n/bytwx_vi_VN.qm
+          echo "✅ Translation binaries built"
