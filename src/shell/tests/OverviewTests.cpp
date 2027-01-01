@@ -87,26 +87,16 @@ private slots:
         // Contract: show() respects the available flag (fail-closed).
         obj->setProperty("available", false);
         bool invoked = QMetaObject::invokeMethod(obj.get(), "show");
-        qWarning() << "overview diag: invoke show(false-branch)=" << invoked
-                   << "shown=" << obj->property("shown")
-                   << "visible=" << obj->property("visible")
-                   << "available=" << obj->property("available");
         QCOMPARE(obj->property("visible").toBool(), false);
 
         obj->setProperty("available", true);
         invoked = QMetaObject::invokeMethod(obj.get(), "show");
-        qWarning() << "overview diag: invoke show(true-branch)=" << invoked
-                   << "shown=" << obj->property("shown")
-                   << "visible=" << obj->property("visible");
-        // Allow QML binding propagation (visible: shown) to process.
+        // Allow QML binding propagation for opacity/visible.
         QCoreApplication::processEvents();
         QTest::qWait(50);
         QCOMPARE(obj->property("visible").toBool(), true);
 
         invoked = QMetaObject::invokeMethod(obj.get(), "hide");
-        qWarning() << "overview diag: invoke hide=" << invoked
-                   << "shown=" << obj->property("shown")
-                   << "visible=" << obj->property("visible");
         QCOMPARE(obj->property("visible").toBool(), false);
     }
 };
