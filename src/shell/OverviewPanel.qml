@@ -1,6 +1,7 @@
 import QtQuick as Q
 import QtQuick.Controls as C
 import QtQuick.Layouts as L
+import QtQmlModels as M
 import QtCore
 import BytwX.Core
 import BytwX.Primitives
@@ -95,12 +96,12 @@ Q.Item {
             cellWidth: width / Math.max(1, Math.floor(width / 200))
             cellHeight: 96
 
-            model: SortFilterProxyModel {
+            model: M.SortFilterProxyModel {
                 id: overviewProxy
                 sourceModel: root.model
                 filterRoleName: "searchText"
                 filterString: "*" + searchField.text + "*"
-                filterSyntax: SortFilterProxyModel.Wildcard
+                filterSyntax: M.SortFilterProxyModel.Wildcard
                 filterCaseSensitivity: Qt.CaseInsensitive
             }
 
