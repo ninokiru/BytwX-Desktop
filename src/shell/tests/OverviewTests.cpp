@@ -59,6 +59,9 @@ private slots:
         QQmlEngine engine;
         // BytwX QML modules are static plugins linked into this test binary.
         engine.addImportPath(QStringLiteral(BYTWX_QML_IMPORT_DIR));
+        // Design-System modules build under external/ (mirrors the QML smoke
+        // test's QML2_IMPORT_PATH — BytwX.Primitives qmldir lives there).
+        engine.addImportPath(QStringLiteral(BYTWX_DS_QML_IMPORT_DIR));
         // The shell registers the filter proxy in main.cpp; the test binary
         // registers the same type under the shared import uri (Qt ships no
         // QML-usable SortFilterProxyModel — bxsortfilterproxy.h).
