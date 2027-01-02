@@ -17,21 +17,29 @@ jobs:
         with:
           submodules: recursive
 
-      # Use the Ubuntu 26.04 archive Qt 6.10 — the same toolchain the target
-      # image ships. Includes Qt6::QuickEffects (missing from aqt 6.7).
+      # Ubuntu archive Qt 6.10 — same toolchain the target image ships.
+      # Includes Qt6::QuickEffects (missing from aqt 6.7).
+      # qt6-tools-dev       → Qt6LinguistTools CMake config
+      # qt6-tools-dev-tools → lupdate/lrelease binaries in /usr/lib/qt6/bin
       - name: Install Qt 6 and build tools (apt)
         run: |
           set -eo pipefail
           sudo apt-get update
-          export PATH="/usr/lib/qt6/bin:/usr/lib/x86_64-linux-gnu/qt6/bin:$PATH"\n  # Verify lupdate/lrelease exist\n  ls -la /usr/lib/qt6/bin/ 2>/dev/null || true\n  ls -la /usr/lib/x86_64-linux-gnu/qt6/bin/ 2>/dev/null || true\n  which lupdate || true\n  which lrelease || true\nsudo apt-get install -y qt6-tools-dev || true\n          sudo apt-get install -y \\\
+          sudo apt-get install -y \
             qt6-base-dev qt6-declarative-dev qt6-declarative-dev-tools \
             qt6-wayland qt6-wayland-dev libwayland-dev wayland-protocols qml6-module-qtquick qml6-module-qtquick-controls \
             qml6-module-qtquick-dialogs qml6-module-qtquick-layouts \
             qml6-module-qtquick-effects qml6-module-qtquick-templates \
             qml6-module-qtquick-window qml6-module-qtqml qml6-module-qtqml-models \
             qml6-module-qtqml-workerscript qml6-module-qttest \
-            libgl1-mesa-dev ninja-build qt6-tools-dev
+            libgl1-mesa-dev ninja-build \
+            qt6-tools-dev qt6-tools-dev-tools
           qmake6 -query QT_VERSION 2>/dev/null || dpkg-query -W -f='${Version}\n' qt6-base-dev
+          # lupdate/lrelease live in /usr/lib/qt6/bin — persist across steps
+          echo "/usr/lib/qt6/bin" >> "$GITHUB_PATH"
+          ls /usr/lib/qt6/bin/ | head -20
+          command -v lupdate
+          command -v lrelease
 
       - name: Configure
         run: |
@@ -60,21 +68,24 @@ jobs:
         if: failure()
         run: grep -B2 -A8 "FAILED|test result" tests.log | head -60 | sed 's/^/::error::/' || true
 
-      - name: i18n check (lupdate dry-run + verify no missing translations)
+      - name: i18n check (lupdate + verify no unfinished translations)
         run: |
           set -eo pipefail
-          # Generate/update .ts files
-          ${Qt6_LUPDATE_EXECUTABLE} src/shell/*.qml src/shell/*.cpp src/shell/*.h src/wayland/*.cpp src/wayland/*.h -ts i18n/bytwx_vi_VN.ts
+          LUPDATE=$(command -v lupdate || echo /usr/lib/qt6/bin/lupdate)
+          # Update .ts files from qsTr() in shell + wayland sources (exclude tests)
+          find src/shell src/wayland -name tests -prune -o \( -name "*.qml" -o -name "*.cpp" -o -name "*.h" \) -print0 \
+            | xargs -0 "$LUPDATE" -ts i18n/bytwx_vi_VN.ts
           # Check for unfinished translations
-          if grep -r 'type="unfinished"' i18n/bytwx_vi_VN.ts; then
+          if grep -q 'type="unfinished"' i18n/bytwx_vi_VN.ts; then
             echo "::error::Found unfinished translations in i18n/bytwx_vi_VN.ts"
             grep -n 'type="unfinished"' i18n/bytwx_vi_VN.ts | head -20
             exit 1
           fi
-          echo "✅ All translations complete"
+          echo "All translations complete"
 
       - name: Build translations (lrelease)
         run: |
           set -eo pipefail
-          ${Qt6_LRELEASE_EXECUTABLE} i18n/bytwx_vi_VN.ts -qm build/i18n/bytwx_vi_VN.qm
-          echo "✅ Translation binaries built"
+          LRELEASE=$(command -v lrelease || echo /usr/lib/qt6/bin/lrelease)
+          "$LRELEASE" i18n/bytwx_vi_VN.ts -qm build/i18n/bytwx_vi_VN.qm
+          echo "Translation binaries built"

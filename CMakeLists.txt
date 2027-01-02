@@ -29,9 +29,22 @@ file(GLOB_RECURSE BYTWX_CPP_SOURCES
     "${BYTWX_I18N_SOURCE_DIR}/wayland/*.h"
 )
 
+# lupdate/lrelease: Qt6LinguistTools provides them; find_program covers minimal installs.
+# CI installs qt6-tools-dev-tools (binaries live in /usr/lib/qt6/bin, on PATH via GITHUB_PATH).
+find_program(QT6_LUPDATE_BIN lupdate HINTS /usr/lib/qt6/bin)
+find_program(QT6_LRELEASE_BIN lrelease HINTS /usr/lib/qt6/bin)
+set(BYTWX_LUPDATE "${Qt6_LUPDATE_EXECUTABLE}")
+if(NOT BYTWX_LUPDATE)
+    set(BYTWX_LUPDATE "${QT6_LUPDATE_BIN}")
+endif()
+set(BYTWX_LRELEASE "${Qt6_LRELEASE_EXECUTABLE}")
+if(NOT BYTWX_LRELEASE)
+    set(BYTWX_LRELEASE "${QT6_LRELEASE_BIN}")
+endif()
+
 # lupdate target
 add_custom_target(bytwx-i18n-update
-    COMMAND ${Qt6_LUPDATE_EXECUTABLE}
+    COMMAND ${BYTWX_LUPDATE}
         ${BYTWX_QML_SOURCES} ${BYTWX_CPP_SOURCES}
         -ts ${BYTWX_I18N_TS_DIR}/bytwx_${BYTWX_I18N_LANGS}.ts
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
@@ -40,7 +53,7 @@ add_custom_target(bytwx-i18n-update
 
 # lrelease target
 add_custom_target(bytwx-i18n-release
-    COMMAND ${QT_LRELEASE_EXECUTABLE}
+    COMMAND ${BYTWX_LRELEASE}
         ${BYTWX_I18N_TS_DIR}/bytwx_${BYTWX_I18N_LANGS}.ts
         -qm ${CMAKE_CURRENT_BINARY_DIR}/i18n/bytwx_${BYTWX_I18N_LANGS}.qm
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
