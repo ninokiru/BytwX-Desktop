@@ -164,8 +164,8 @@
         <translation>Đóng</translation>
     </message>
     <message>
-        <source>Enter — switch — Esc — dismiss</source>
-        <translation>Enter — chuyển — Esc — bỏ qua</translation>
+        <source>Enter — switch · Esc — dismiss</source>
+        <translation>Enter — chuyển · Esc — bỏ qua</translation>
     </message>
     <message>
         <source>Filter windows…</source>
