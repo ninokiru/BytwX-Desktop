@@ -73,13 +73,12 @@ jobs:
         run: |
           set -eo pipefail
           LUPDATE=$(command -v lupdate || echo /usr/lib/qt6/bin/lupdate)
-          # Update .ts files from qsTr() in shell + wayland sources (exclude tests)
-          find src/shell src/wayland -name tests -prune -o \( -name "*.qml" -o -name "*.cpp" -o -name "*.h" \) -print0 \
-            | xargs -0 "$LUPDATE" -ts i18n/bytwx_vi_VN.ts
+          # Update .ts files from qsTr()/tr() in shell + wayland sources (directory scan)
+          "$LUPDATE" src/shell src/wayland -ts i18n/bytwx_vi_VN.ts
           # Check for unfinished translations
           if grep -q 'type="unfinished"' i18n/bytwx_vi_VN.ts; then
             echo "::error::Found unfinished translations in i18n/bytwx_vi_VN.ts"
-            grep -n 'type="unfinished"' i18n/bytwx_vi_VN.ts | head -20
+            grep -n 'type="unfinished"' i18n/bytwx_vi_VN.ts | head -200
             exit 1
           fi
           echo "All translations complete"
