@@ -37,6 +37,7 @@ jobs:
           qmake6 -query QT_VERSION 2>/dev/null || dpkg-query -W -f='${Version}\n' qt6-base-dev
           # lupdate/lrelease live in /usr/lib/qt6/bin — persist across steps
           echo "/usr/lib/qt6/bin" >> "$GITHUB_PATH"
+          export PATH="/usr/lib/qt6/bin:$PATH"
           ls /usr/lib/qt6/bin/ | head -20
           command -v lupdate
           command -v lrelease
