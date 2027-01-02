@@ -5,11 +5,12 @@
 #include <QtGui/QGuiApplication>
 #include <QDebug>
 
-// QPlatformNativeInterface is a PRIVATE Qt header. Debian/Ubuntu apt Qt does
-// not ship a Qt6::GuiPrivate CMake target, so building it is opt-in via
-// BYTWX_ENABLE_LAYERSHELL. Without it the shell runs as regular xdg_toplevel
-// clients (documented degraded state — same contract as compositor-protocol
-// unavailability; no stub behavior beyond a logged no-op).
+// QPlatformNativeInterface is a PRIVATE Qt header (Ubuntu: qt6-base-private-dev
+// provides the Qt6::GuiPrivate CMake target). CMake enables this attach by
+// default and auto-degrades when the private target is absent — the shell then
+// runs as regular xdg_toplevel clients (documented degraded state — same
+// contract as compositor-protocol unavailability; no stub behavior beyond a
+// logged no-op).
 #ifdef BYTWX_HAVE_QTGUI_PRIVATE
 #include <QtGui/qpa/qplatformnativeinterface.h>
 #define BYTWX_HAS_PRIVATE_NATIVE 1

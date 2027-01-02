@@ -7,7 +7,7 @@ project(BytwXDesktop VERSION 0.1.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Qml Quick QuickControls2 QuickEffects DBus WaylandClient Test LinguistTools)
+find_package(Qt6 REQUIRED COMPONENTS Qml Quick QuickControls2 QuickEffects DBus WaylandClient Gui Test LinguistTools)
 
 qt_standard_project_setup()
 
@@ -172,10 +172,16 @@ endif()
 
 target_include_directories(bytwx-shell PRIVATE src/shell src/wayland ${CMAKE_CURRENT_BINARY_DIR})
 
-# Layer-shell private-API attach (QPlatformNativeInterface). Requires Qt6::GuiPrivate,
-# which Debian/Ubuntu apt Qt does not provide — default OFF; the shell then runs
-# as regular xdg_toplevel clients (documented degraded state).
-option(BYTWX_ENABLE_LAYERSHELL "Build layer-shell private-API attach" OFF)
+# Layer-shell private-API attach (QPlatformNativeInterface). Needs Qt6::GuiPrivate
+# (Ubuntu: qt6-base-private-dev). Default ON — the shell docks panels/backgrounds
+# via wlr-layer-shell instead of floating xdg_toplevels. When private headers are
+# missing the build auto-degrades to xdg_toplevel (fail-closed, documented state)
+# instead of failing configure.
+option(BYTWX_ENABLE_LAYERSHELL "Build layer-shell private-API attach" ON)
+if(BYTWX_ENABLE_LAYERSHELL AND NOT TARGET Qt6::GuiPrivate)
+    message(STATUS "Qt6::GuiPrivate not available — layer-shell attach disabled; shell runs as xdg_toplevel (degraded)")
+    set(BYTWX_ENABLE_LAYERSHELL OFF)
+endif()
 if(BYTWX_ENABLE_LAYERSHELL)
     target_compile_definitions(bytwx-shell PRIVATE BYTWX_HAVE_QTGUI_PRIVATE=1)
     target_link_libraries(bytwx-shell PRIVATE Qt6::GuiPrivate)
