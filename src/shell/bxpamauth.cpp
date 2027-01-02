@@ -79,6 +79,14 @@ bool verifyPassword(const QString& password, QString& message)
     }
     // Skip account/session management: this is a local unlock check only.
     pam_end(handle, rc);
+    // Scrub the local copy so the plaintext never outlives the conversation
+    // (SECURITY.md §4: secrets never linger in memory).
+    if (!pass.isEmpty()) {
+        volatile char* p = pass.data();
+        for (qsizetype i = 0; i < pass.size(); ++i) {
+            p[i] = 0;
+        }
+    }
     return ok;
 }
 
